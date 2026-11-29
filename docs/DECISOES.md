@@ -27,7 +27,7 @@ Registro do que foi decidido até 25/11/2026 e por quê. Ao mudar uma decisão, 
 | Nome divino em português | "Deus" em todo o site (textos, traduções, títulos de vídeos e guias), não "D'us" | Pedido do Rabino Ventura em 27/11/2026 |
 | Leitura em voz alta | Botão "Ouvir em hebraico" no Tanach, com versículo destacado e pronúncia em letras latinas opcional. Na Torá, áudio gerado por voz neural (Qwen3-TTS com adaptador hebraico, licenças Apache; voz de referência pronta do Qwen, não de pessoa real), em `public/audio/torah/`; nos demais livros, a voz hebraica do aparelho. Na voz e na pronúncia escrita, o Tetragrama vira Hashem (ou Elokim), Elohim vira Elokim, Shaddai vira Shakai e Yah vira Kah | Pedido do usuário em 29/11/2026, para ajudar judeus de língua portuguesa; o Nome não pode ser pronunciado |
 | Menu | "Biblioteca" passou a se chamar "Tanach" (endereço `/biblioteca` mantido) | Pedido do usuário em 29/11/2026 |
-| Loja | Página `/loja` com destaque "Livros do Rav"; compra na Davar Artigos Judaicos, sem copiar preços e suspensa em Shabat e Yom Tov | Pedido do usuário em 29/11/2026 |
+| Loja | Página `/loja` com "Livros do Rav". A Davar Artigos Judaicos (loja do filho do Rav, que vende todas as obras dele) fica sempre em destaque; outras editoras, como a Sêfer, só como link discreto. Sem copiar preços; links suspensos em Shabat e Yom Tov | Pedido do usuário em 29/11/2026 |
 | Hospedagem | GitHub Pages para o site público | Simples e gratuito |
 | Aplicativo | Site instalável (PWA) | Um só código para Android, iOS e tablets |
 

@@ -17,7 +17,7 @@ export default function Shop() {
             {RAV_BOOKS.map((b) => <BookCard key={b.slug} book={b} />)}
           </div>
           <p className="muted" style={{ marginTop: 32 }}>
-            Os preços e a entrega são os da Davar. Para cursos do Rabino Ventura, veja <Link className="link" href="/cursos">Cursos</Link>.
+            Os preços e a entrega são os de cada loja. Para cursos do Rabino Ventura, veja <Link className="link" href="/cursos">Cursos</Link>.
           </p>
         </div>
       </section>
