@@ -9,7 +9,7 @@ export interface Book {
   buyUrl: string;
 }
 
-/** Livros do Rabino Ventura vendidos pela Davar Artigos Judaicos. */
+/** Obras do Rabino Ventura, todas vendidas pela Davar Artigos Judaicos (loja do filho do Rav). */
 export const RAV_BOOKS: Book[] = [
   {
     slug: "sidur-birkat-yitschak",
@@ -28,9 +28,18 @@ export const RAV_BOOKS: Book[] = [
     slug: "descobrindo-a-face-oculta-da-tora",
     name: "Descobrindo a Face Oculta da Torá",
     author: "Rabino Gilberto Ventura",
-    summary: "Livro do Rabino Ventura sobre o estudo da Torá.",
-    details: [],
-    image: "https://cdn.awsli.com.br/300x300/1765/1765729/produto/242051490/descobrindo-a-face-oculta-da-tor----rabino-ventura-ijw11acyio.png",
+    summary: "A contagem de letras e palavras dos versículos da Torá e o sentido simbólico dessas contagens.",
+    details: ["256 páginas, 23 × 16 cm, capa comum."],
+    image: "https://cdn.awsli.com.br/600x700/1765/1765729/produto/242051490/descobrindo-a-face-oculta-da-tor----rabino-ventura-ijw11acyio.png",
     buyUrl: "https://www.davarartigosjudaicos.com.br/descobrindo-a-face-oculta-da-tora",
+  },
+  {
+    slug: "etica-dos-pais-volume-1",
+    name: "Ética dos Pais, volume 1",
+    author: "Rabino Gilberto Ventura",
+    summary: "Comentários do Rabino Ventura sobre as máximas de Pirkei Avot, o tratado da Ética dos Pais.",
+    details: ["83 páginas, 25 × 17 cm. Editora Serifa."],
+    image: "https://cdn.awsli.com.br/600x700/1765/1765729/produto/103389956/f92788e444.jpg",
+    buyUrl: "https://www.davarartigosjudaicos.com.br/etica-dos-pais-volume-1",
   },
 ];
