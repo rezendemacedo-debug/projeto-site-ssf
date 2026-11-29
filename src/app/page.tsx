@@ -127,6 +127,6 @@ const FEATURED: Partial<Record<string, string>> = {
 const SHORTCUTS = [
   { href: "/dicionario", name: "Dicionário judaico", text: "As expressões do dia a dia judaico, com grafia hebraica.", action: "Consultar", glyph: "מ" },
   { href: "/judaismo-diario", name: "Judaísmo diário", text: "Shabat, kashrut, tefilá, berachot e mais, com as fontes.", action: "Ler", glyph: "ד" },
-  { href: "/biblioteca", name: "Biblioteca", text: "O Tanach completo em hebraico, com Targumim e comentaristas.", action: "Abrir", glyph: "ת" },
+  { href: "/biblioteca", name: "Tanach", text: "O Tanach completo em hebraico, com Targumim e comentaristas.", action: "Abrir", glyph: "ת" },
   { href: "/hebraico", name: "Aprender hebraico", text: "Letras, vogais, palavras e exercícios.", action: "Começar", glyph: "א" },
 ];

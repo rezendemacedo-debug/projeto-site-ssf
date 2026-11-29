@@ -23,6 +23,7 @@
 | Método dos zmanim: Gra, tsêt a 8,5°, velas 18 min antes (40 min em Jerusalém), sem elevação | `src/server/services/hebrew-calendar-service.ts` |
 | Missão e pilares: as críticas a lideranças judaicas do site anterior foram retiradas | `src/app/missao/page.tsx` |
 | Tradução portuguesa do Tanach | `data/translations/` |
+| Leitura em voz alta: substituição dos Nomes (Hashem, Elokim, Shakai, Kah; Adonai como Hashem; Tsevaot e El sem troca) e transliteração gerada pelas vogais | `src/domain/hebrew-reading.ts` |
 | Biografias | `src/app/sobre`, `src/app/rabino-ventura` |
 
 ## Tradução portuguesa do Tanach

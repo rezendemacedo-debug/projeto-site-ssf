@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChapterLoader } from "@/components/library/chapter-loader";
 import { ChapterPage } from "@/components/library/chapter-page";
+import { chapterAudio } from "@/content/audio";
 import { findBook, LIBRARY } from "@/content/library";
 import { TranslationRepository } from "@/server/repositories/translation-repository";
 
@@ -24,5 +25,5 @@ export default async function Chapter({ params }: Props) {
   if (!book) notFound();
   const chapter = Number(capitulo);
   const translation = await new TranslationRepository().find(slug, chapter);
-  return <ChapterPage book={book} chapter={chapter}><ChapterLoader textRef={`${book.ref} ${chapter}`} translation={translation} /></ChapterPage>;
+  return <ChapterPage book={book} chapter={chapter}><ChapterLoader textRef={`${book.ref} ${chapter}`} translation={translation} audio={chapterAudio(slug, chapter)} /></ChapterPage>;
 }

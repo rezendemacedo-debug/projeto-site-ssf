@@ -23,9 +23,10 @@ export const SOCIAL = [
 export const NAV = [
   { href: "/sobre", label: "Sobre nós" },
   { href: "/cursos", label: "Cursos" },
+  { href: "/loja", label: "Loja" },
   { href: "/aulas", label: "Aulas" },
   { href: "/parasha", label: "Porção Semanal" },
-  { href: "/biblioteca", label: "Biblioteca" },
+  { href: "/biblioteca", label: "Tanach" },
   { href: "/judaismo-diario", label: "Judaísmo diário" },
   { href: "/bnei-anussim", label: "Bnei Anussim" },
   { href: "/calendario", label: "Calendário" },
@@ -33,10 +34,10 @@ export const NAV = [
 ];
 
 export const FOOTER = [
-  { title: "Estudo", links: [["/aulas", "Aulas em vídeo"], ["/cursos", "Cursos"], ["/parasha", "Porção Semanal da Torá"], ["/biblioteca", "Biblioteca"], ["/hebraico", "Aprender hebraico"], ["/dicionario", "Dicionário"]] },
+  { title: "Estudo", links: [["/aulas", "Aulas em vídeo"], ["/cursos", "Cursos"], ["/parasha", "Porção Semanal da Torá"], ["/biblioteca", "Tanach"], ["/hebraico", "Aprender hebraico"], ["/dicionario", "Dicionário"]] },
   { title: "Vida judaica", links: [["/judaismo-diario", "Judaísmo diário"], ["/calendario", "Calendário judaico"], ["/kotel", "Kotel ao vivo"], ["/cabala", "Cabalá"], ["/bnei-anussim", "Bnei Anussim"]] },
   { title: "Sinagoga", links: [["/sobre", "Sobre nós"], ["/rabino-ventura", "Rabino Ventura"], ["/missao", "Missão e pilares"], ...(IS_STATIC ? [] : [["/membros", "Área de membros"] as const]), ["/seja-membro", "Seja membro"]] },
-  { title: "Apoio", links: [["/doar", "Doação/Tzedaká"], ["/contato", "Contato"], ["/privacidade", "Privacidade"]] },
+  { title: "Apoio", links: [["/doar", "Doação/Tzedaká"], ["/loja", "Loja: livros do Rav"], ["/contato", "Contato"], ["/privacidade", "Privacidade"]] },
 ] as const;
 
 export const LADY_LAW_SOCIAL = [

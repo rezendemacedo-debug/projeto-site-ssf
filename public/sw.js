@@ -1,5 +1,5 @@
 /* Offline das páginas já visitadas. Rede primeiro, para horários e textos nunca ficarem velhos. */
-const CACHE = "ssf-v1";
+const CACHE = "ssf-v2";
 const MAX_PAGES = 80;
 const MAX_ASSETS = 160;
 const BASE = new URL(self.registration.scope).pathname;
@@ -34,6 +34,8 @@ self.addEventListener("fetch", (event) => {
 
   // Pré-carregamentos do Next não são páginas: sem rede, ele recarrega a página inteira.
   if (url.searchParams.has("_rsc") || url.pathname.endsWith(".txt")) return;
+  // Áudios da leitura: o navegador pede por trechos (Range), que o cache não guarda.
+  if (url.pathname.startsWith(`${BASE}audio/`)) return;
 
   if (isAsset(url.pathname)) {
     // Arquivos com hash no nome nunca mudam.

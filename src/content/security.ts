@@ -10,7 +10,7 @@ export function contentSecurityPolicy({ dev = false, meta = false } = {}) {
     // O Next exporta scripts inline sem nonce na versão estática; por isso 'unsafe-inline'.
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://i.ytimg.com",
+    "img-src 'self' data: https://i.ytimg.com https://cdn.awsli.com.br",
     "font-src 'self'",
     `connect-src 'self' https://www.sefaria.org${dev ? " ws:" : ""}`,
     "frame-src https://www.youtube-nocookie.com https://wm.cast-tv.com",
