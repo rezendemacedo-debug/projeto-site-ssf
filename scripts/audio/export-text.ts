@@ -1,6 +1,7 @@
 /**
  * Exporta da API do Sefaria o texto da Torá preparado para a voz neural (scripts/audio/generate.py):
- * um JSON por capítulo com os versículos, já com os Nomes substituídos e a tonicidade dos te'amim.
+ * um JSON por capítulo com os versículos na fonética sefaradi do Rabino Ventura (IPA), já com os Nomes
+ * substituídos e a tonicidade dos te'amim.
  *
  * Uso: npx tsx scripts/audio/export-text.ts <pasta-de-saída> [livro]
  */
@@ -8,7 +9,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chapterAudio } from "@/content/audio";
 import { LIBRARY } from "@/content/library";
-import { neuralHebrew } from "@/domain/hebrew-reading";
+import { sephardicIpa } from "@/domain/hebrew-reading";
 import { SefariaClient } from "@/server/repositories/sefaria-client";
 
 const [out, only] = process.argv.slice(2);
@@ -23,7 +24,7 @@ for (const book of LIBRARY.filter((b) => chapterAudio(b.slug, 1) && (!only || b.
     if (existsSync(file)) continue;
     const text = await sefaria.hebrewText(`${book.ref} ${chapter}`);
     if (!text) throw new Error(`Sem texto para ${book.ref} ${chapter}`);
-    writeFileSync(file, JSON.stringify(text.verses.map(neuralHebrew)));
+    writeFileSync(file, JSON.stringify(text.verses.map(sephardicIpa)));
     console.log(book.slug, chapter, text.verses.length, "versículos");
     await pause();
   }

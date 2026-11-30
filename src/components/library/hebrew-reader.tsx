@@ -185,7 +185,7 @@ export function HebrewReader({ verses, translation, audio }: { verses: string[];
       )}
       <p className="muted reader-note">
         {recording
-          ? "Voz gerada por inteligência artificial, sem a melodia dos te'amim."
+          ? "Voz do Rabino Ventura recriada por inteligência artificial, com autorização dele, sem a melodia dos te'amim."
           : "Voz automática do seu aparelho, sem a melodia dos te'amim."}{" "}
         Na voz e na pronúncia escrita, o Nome de Deus aparece como Hashem e Elohim. Pronúncia gerada a partir das vogais; aguarda
         revisão rabínica.

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { divineName, neuralHebrew, speakableHebrew, transliterate } from "@/domain/hebrew-reading";
+import { divineName, neuralHebrew, sephardicIpa, speakableHebrew, transliterate } from "@/domain/hebrew-reading";
 
 const GEN_1_1 = "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃";
 const GEN_2_4 = "אֵ֣לֶּה תוֹלְד֧וֹת הַשָּׁמַ֛יִם וְהָאָ֖רֶץ בְּהִבָּֽרְאָ֑ם בְּי֗וֹם עֲשׂ֛וֹת יְהֹוָ֥ה אֱלֹהִ֖ים אֶ֥רֶץ וְשָׁמָֽיִם׃";
@@ -45,4 +45,13 @@ it("marca a sílaba tônica pelos te'amim e o shva que soa, para a voz neural", 
   expect(word(0)?.startsWith("בְּ".normalize("NFD") + "\u05BD")).toBe(true);
   expect(word(2)).toBe("אֱלֹהִים".normalize("NFD"));
   expect(out).not.toMatch(/[\u0591-\u05AA\u05AC-\u05AF]/);
+});
+
+it("gera a fonética sefaradi do Rabino para a voz neural", () => {
+  expect(sephardicIpa(GEN_1_1)).toBe("bereʃˈit barˈa ʔelohˈim ʔˈet haʃamˈajim veʔˈet haʔˈarets.");
+  // ח faríngeo, ע faríngeo, ר vibrado, כ raspado; o Tetragrama vira Hashem.
+  expect(sephardicIpa("וְר֣וּחַ אֱלֹהִ֔ים מְרַחֶ֖פֶת עַל־פְּנֵ֥י הַמָּֽיִם׃")).toBe("verˈuaħ ʔelohˈim meraħˈefet ʕˈal penˈe hamˈajim.");
+  expect(sephardicIpa("וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר")).toBe("vajˈomer ʔelohˈim jehˈi ʔˈor");
+  expect(sephardicIpa(GEN_2_4)).not.toMatch(/jehov/);
+  expect(sephardicIpa(GEN_2_4)).toContain("haʃˈem");
 });

@@ -170,6 +170,13 @@ const CONSONANTS: Record<string, [hard: string, soft: string]> = {
   "ר": ["r", "r"], "ש": ["sh", "sh"], "ת": ["t", "t"],
 };
 
+// Fonética sefaradi de Jerusalém para a voz neural (pronúncia do Rabino Ventura): ח faríngeo (ħ),
+// ע faríngeo (ʕ), ר vibrado na ponta da língua (r), כ raspado (χ).
+const IPA_CONSONANTS: Record<string, [hard: string, soft: string]> = {
+  ...CONSONANTS, "א": ["ʔ", "ʔ"], "ח": ["ħ", "ħ"], "י": ["j", "j"], "כ": ["k", "χ"], "ך": ["k", "χ"],
+  "ע": ["ʕ", "ʕ"], "ש": ["ʃ", "ʃ"],
+};
+
 const isVowel = (c: string | undefined) => !!c && "aeiou".includes(c);
 const METEG = "\u05BD";
 // Convenção dos sidurim e materiais judaicos brasileiros (Chabad, CIP, Morashá): ê e ô fechados, á, í, ú.
@@ -191,8 +198,11 @@ function markStress(out: string, at: number): string {
   return accent ? out.slice(0, pos) + ACCENT[c] + out.slice(pos + 1) : out;
 }
 
-/** Translitera uma palavra vocalizada, na pronúncia sefaradi, para leitores de português. */
-export function transliterateWord(word: string, verseEnd = false): string {
+/**
+ * Translitera uma palavra vocalizada, na pronúncia sefaradi, para leitores de português;
+ * com `ipa`, devolve a fonética sefaradi (IPA, com ˈ antes da vogal tônica) para a voz neural.
+ */
+export function transliterateWord(word: string, verseEnd = false, ipa = false): string {
   // Com os te'amim: indicam a sílaba tônica e o meteg (que torna sonoro o shva seguinte).
   const raw = letters(word.normalize("NFD"));
   const ls = raw.map((l) => ({ base: l.base, marks: l.marks.replace(TAAMIM, "") }));
@@ -225,10 +235,10 @@ export function transliterateWord(word: string, verseEnd = false): string {
     const next = ls[i + 1];
     if (l.base === "י" && !vowel && !dagesh) {
       // יוֹ / יוּ: o yod é consoante (בְּיוֹם = beyom).
-      if (next?.base === "ו" && (next.marks.includes(HOLAM) || next.marks.includes(DAGESH))) return void (out += "y");
+      if (next?.base === "ו" && (next.marks.includes(HOLAM) || next.marks.includes(DAGESH))) return void (out += ipa ? "j" : "y");
       // ָיו no fim (פָּנָיו = panav): o yod não soa.
       if (next?.base === "ו" && !next.marks && i + 2 === ls.length) return;
-      return void (out += prevVowel && "ie".includes(prevVowel) ? "" : isVowel(out.at(-1)) ? "i" : "");
+      return void (out += prevVowel && "ie".includes(prevVowel) ? "" : isVowel(out.at(-1)) ? (ipa ? "j" : "i") : "");
     }
     if (l.base === "ה" && last && !vowel) return;
 
@@ -242,18 +252,43 @@ export function transliterateWord(word: string, verseEnd = false): string {
       vowel = i === 0 || prevVowel === SHVA || afterShuruk || yod || forte ? "e" : "";
     }
 
-    let sound = CONSONANTS[l.base]?.[dagesh ? 0 : 1] ?? "";
+    let sound = (ipa ? IPA_CONSONANTS : CONSONANTS)[l.base]?.[dagesh ? 0 : 1] ?? "";
     if (l.base === "ש" && l.marks.includes(SIN_DOT)) sound = "s";
+    // Álef sem vogal não soa; o áyin, na pronúncia sefaradi, soa sempre.
+    if (l.base === "א" && !vowel && !(next?.base === "ו" && /[ֹּ]/.test(next.marks))) sound = "";
     // Em português, s entre vogais soaria z: dobra (éssev).
-    if (sound === "s" && isVowel(out.at(-1)) && vowel) sound = "ss";
+    if (!ipa && sound === "s" && isVowel(out.at(-1)) && vowel) sound = "ss";
     // Patach furtivo (רוּחַ): a vogal soa antes da consoante final.
     if (last && vowel === "a" && l.marks.includes(PATAH) && (l.base === "ח" || l.base === "ע" || (l.base === "ה" && dagesh))) {
-      out += "a" + (l.base === "ח" ? "ch" : "");
+      out += "a" + (ipa ? sound || "h" : l.base === "ח" ? "ch" : "");
       return;
     }
     out += sound + vowel;
   });
-  return markStress(out, stressAt === Infinity ? Math.max(...[...out].flatMap((c, i) => (isVowel(c) ? [i] : [-1]))) : stressAt);
+  const at = stressAt === Infinity ? Math.max(...[...out].flatMap((c, i) => (isVowel(c) ? [i] : [-1]))) : stressAt;
+  if (!ipa) return markStress(out, at);
+  const pos = [...out].findIndex((c, i) => i >= at && isVowel(c));
+  return pos < 0 ? out : out.slice(0, pos) + "ˈ" + out.slice(pos);
+}
+
+/**
+ * Fonética sefaradi de um versículo para a voz neural (scripts/audio): Nomes substituídos,
+ * tônica pelos te'amim, ħ/ʕ/r da pronúncia do Rabino Ventura.
+ */
+export function sephardicIpa(verse: string): string {
+  return readQere(verse.normalize("NFD"))
+    .replace(/[׀׆]/g, "")
+    .replaceAll(MAQAF, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .map((part) => {
+      const end = part.includes(SOF_PASUQ) ? "." : "";
+      const word = part.replaceAll(SOF_PASUQ, "");
+      const name = divineName(word);
+      return transliterateWord(name ? name.hebrew : word, !!end, true) + end;
+    })
+    .join(" ");
 }
 
 /** Transliteração de um versículo, com os Nomes substituídos. */
