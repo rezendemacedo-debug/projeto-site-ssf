@@ -183,13 +183,6 @@ export function HebrewReader({ verses, translation, audio }: { verses: string[];
           Chrome ou o Edge.
         </p>
       )}
-      <p className="muted reader-note">
-        {recording
-          ? "Voz do Rabino Ventura recriada por inteligência artificial, com autorização dele, sem a melodia dos te'amim."
-          : "Voz automática do seu aparelho, sem a melodia dos te'amim."}{" "}
-        Na voz e na pronúncia escrita, o Nome de Deus aparece como Hashem e Elohim. Pronúncia gerada a partir das vogais; aguarda
-        revisão rabínica.
-      </p>
       <div className={`verse-head${translation ? " with-pt" : ""}${showLatin ? " with-latin" : ""}`} aria-hidden="true">
         <span>#</span><span>Hebraico</span>{showLatin && <span>Transliteração</span>}{translation && <span>Português</span>}
       </div>
@@ -203,7 +196,6 @@ export function HebrewReader({ verses, translation, audio }: { verses: string[];
           {translation && <span className="pt" lang="pt-BR">{translation[i]}</span>}
         </li>
       ))}</ol>
-      {recording && <p className="sources">Áudio: {recording.credit}</p>}
     </>
   );
 }

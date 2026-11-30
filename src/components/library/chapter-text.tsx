@@ -8,10 +8,9 @@ export function ChapterText({ text, translation: candidate, audio }: { text: Sef
   const translation = candidate?.verses.length === text.verses.length ? candidate : null;
   return (
           <>
-            {!translation && <p className="muted">A tradução em português deste capítulo ainda está em preparação.</p>}
             <HebrewReader verses={text.verses} translation={translation?.verses ?? null} audio={audio} />
             {translation && <p className="sources">Tradução: {translation.translator}. {translation.license}. Aprovação: {translation.approvedBy}.</p>}
-            <p className="sources">Edição: {text.edition} ({text.license}). Texto fornecido pelo <a className="link" href={`${text.url}`} target="_blank" rel="noopener">Sefaria</a>, com comentários e traduções na página original.</p>
+            <p className="sources">Texto: <a className="link" href={`${text.url}`} target="_blank" rel="noopener">Sefaria</a>, {text.edition} ({text.license}).</p>
           </>
   );
 }

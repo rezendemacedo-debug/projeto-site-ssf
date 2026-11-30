@@ -280,7 +280,6 @@ button, a, summary, select { touch-action: manipulation; -webkit-tap-highlight-c
 /* Leitura em voz alta */
 .reader-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-block: 8px 4px; }
 .reader-bar .segmented { margin-block: 0; min-width: min(300px, 100%); }
-.reader-note { font-size: 0.9rem; margin-bottom: 12px; }
 .page-text button.n { border: 0; background: transparent; padding: 0; min-width: 44px; min-height: 44px; align-self: start; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
 .page-text li[data-reading] { background: rgb(240 199 102 / 0.28); border-radius: 10px; }
 .page-text .translit { display: block; direction: ltr; text-align: left; font: italic 400 1.05rem/1.6 var(--sans); color: var(--muted); padding-block: 2px 6px; }

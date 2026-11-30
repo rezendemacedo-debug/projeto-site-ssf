@@ -17,7 +17,7 @@ export function BookCard({ book }: { book: Book }) {
         // Imagem da própria loja: fica sempre igual à do produto à venda.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={book.image} alt={`Capa do livro ${book.name}`} loading="lazy" />,
-        `${book.name} na loja Davar`,
+        `Comprar ${book.name}`,
       )}
       <div className="stack-tight">
         <h3>{link(book.name)}</h3>
@@ -25,7 +25,7 @@ export function BookCard({ book }: { book: Book }) {
         <p>{book.summary}</p>
         {book.details.length > 0 && <ul className="book-details">{book.details.map((d) => <li key={d}>{d}</li>)}</ul>}
         {open
-          ? <div className="actions tight"><a className="btn gold" href={book.buyUrl} target="_blank" rel="noopener">Ver na loja Davar</a></div>
+          ? <div className="actions tight"><a className="btn gold" href={book.buyUrl} target="_blank" rel="noopener">Comprar</a></div>
           : <p className="muted">Compras suspensas durante Shabat e Yom Tov; voltam após a havdalá.</p>}
       </div>
     </article>
