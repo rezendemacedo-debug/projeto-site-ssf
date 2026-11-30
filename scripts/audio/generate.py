@@ -26,7 +26,11 @@ from qwen_tts import Qwen3TTSModel
 HEBREW = re.compile(r"[א-ת]")  # versículo ainda em hebraico (não IPA) passa pelo Phonikud
 PAUSE = 0.7  # segundos de silêncio entre versículos
 BITRATE = "56000"  # AAC mono; mais encorpado que 40 kbps, ~300 MB para a Torá inteira
-TORAH = ["bereshit", "shemot", "vayikra", "bamidbar", "devarim"]
+# Ordem do Tanach (a mesma de src/content/library.ts): Torá, Neviim, Ketuvim.
+TANAKH = ["bereshit", "shemot", "vayikra", "bamidbar", "devarim", "yehoshua", "shoftim", "shmuel-1", "shmuel-2",
+          "melachim-1", "melachim-2", "yeshayahu", "yirmeyahu", "yechezkel", "hoshea", "yoel", "amos", "ovadia", "yona",
+          "micha", "nachum", "chavakuk", "tsefania", "chagai", "zecharia", "malachi", "tehilim", "mishlei", "iyov",
+          "shir-hashirim", "ruth", "eicha", "kohelet", "ester", "daniel", "ezra", "nechemia", "divrei-hayamim-1", "divrei-hayamim-2"]
 CREDIT = ("voz do Rabino Ventura (com autorização) recriada pela voz neural Qwen3-TTS (Alibaba/Qwen, Apache-2.0) com adaptador hebraico de Max Melichov "
           "(QwenTTS-he, Apache-2.0) e fonética Phonikud (CC BY 4.0); texto do Sefaria (Miqra according to the Masorah, CC BY-SA)")
 
@@ -54,7 +58,7 @@ def main(text_dir: str, ref: str, out_dir: str, only: str | None = None, chapter
     ref_txt = Path(ref).with_suffix(".txt")
     ref_text = ref_txt.read_text().strip() if ref_txt.exists() else None
     first, last = (int(n) for n in (chapters or "1-999").split("-"))
-    order = {name: i for i, name in enumerate(TORAH)}
+    order = {name: i for i, name in enumerate(TANAKH)}
     books = sorted((p for p in Path(text_dir).iterdir() if p.is_dir() and (not only or p.name == only)), key=lambda p: order.get(p.name, 99))
     for book in books:
         for chapter_file in sorted(book.glob("*.json"), key=lambda p: int(p.stem)):
