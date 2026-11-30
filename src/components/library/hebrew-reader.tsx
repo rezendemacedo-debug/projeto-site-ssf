@@ -50,7 +50,7 @@ export function HebrewReader({ verses, translation, audio }: { verses: string[];
   const [current, setCurrent] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [factor, setFactor] = useState(1);
-  const [showLatin, setShowLatin] = useState(false);
+  const [showLatin, setShowLatin] = useState(true);
   // Cada leitura pela voz do aparelho recebe um número; respostas de leituras canceladas são ignoradas.
   const session = useRef(0);
   const factorNow = useRef(factor);
@@ -187,21 +187,20 @@ export function HebrewReader({ verses, translation, audio }: { verses: string[];
         {recording
           ? "Voz gerada por inteligência artificial, sem a melodia dos te'amim."
           : "Voz automática do seu aparelho, sem a melodia dos te'amim."}{" "}
-        Na voz e na pronúncia escrita, o Nome de Deus aparece como Hashem e Elokim. Pronúncia gerada a partir das vogais; aguarda
+        Na voz e na pronúncia escrita, o Nome de Deus aparece como Hashem e Elohim. Pronúncia gerada a partir das vogais; aguarda
         revisão rabínica.
       </p>
-      <ol className="page-text" lang="he">{verses.map((v, i) => (
+      <div className={`verse-head${translation ? " with-pt" : ""}${showLatin ? " with-latin" : ""}`} aria-hidden="true">
+        <span>#</span><span>Hebraico</span>{showLatin && <span>Transliteração</span>}{translation && <span>Português</span>}
+      </div>
+      <ol className={`page-text verse-table${translation ? " with-pt" : ""}${showLatin ? " with-latin" : ""}`} lang="he">{verses.map((v, i) => (
         <li key={i} ref={(el) => { items.current[i] = el; }} data-reading={current === i || undefined}>
           {canPlay
             ? <button className="n" aria-label={`Ouvir o versículo ${i + 1}`} onClick={() => play(i)}>{i + 1}</button>
             : <span className="n">{i + 1}</span>}
-          <div className={translation ? "verse-pair" : undefined}>
-            <span>
-              {v}
-              {showLatin && <span className="translit" lang="pt-BR" dir="ltr">{latin[i]}</span>}
-            </span>
-            {translation && <span className="pt" lang="pt-BR">{translation[i]}</span>}
-          </div>
+          <span className="he">{v}</span>
+          {showLatin && <span className="translit" lang="pt-BR" dir="ltr">{latin[i]}</span>}
+          {translation && <span className="pt" lang="pt-BR">{translation[i]}</span>}
         </li>
       ))}</ol>
       {recording && <p className="sources">Áudio: {recording.credit}</p>}

@@ -284,6 +284,24 @@ button, a, summary, select { touch-action: manipulation; -webkit-tap-highlight-c
 .page-text button.n { border: 0; background: transparent; padding: 0; min-width: 44px; min-height: 44px; align-self: start; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
 .page-text li[data-reading] { background: rgb(240 199 102 / 0.28); border-radius: 10px; }
 .page-text .translit { display: block; direction: ltr; text-align: left; font: italic 400 1.05rem/1.6 var(--sans); color: var(--muted); padding-block: 2px 6px; }
+/* Tanach em tabela, no modelo pedido pelo Rabino: # · hebraico · transliteração · português. */
+.verse-table li, .verse-head { direction: ltr; grid-template-columns: 2.75rem minmax(0, 1.25fr); column-gap: 24px; }
+.verse-table.with-latin li, .verse-head.with-latin { grid-template-columns: 2.75rem minmax(0, 1.25fr) minmax(0, 1fr); }
+.verse-table.with-pt li, .verse-head.with-pt { grid-template-columns: 2.75rem minmax(0, 1.25fr) minmax(0, 1fr); }
+.verse-table.with-pt.with-latin li, .verse-head.with-pt.with-latin { grid-template-columns: 2.75rem minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+.verse-table li + li { border-top: 1px solid var(--line, rgb(0 0 0 / 0.08)); }
+.verse-table .he { direction: rtl; text-align: right; }
+.verse-table .translit, .verse-table .pt { padding-top: 10px; }
+.verse-table .translit { font-size: 1.05rem; }
+.verse-table .pt { direction: ltr; font: 400 1.05rem/1.6 var(--sans); }
+.verse-head { display: grid; padding: 0 6px 6px; font: 600 0.8rem/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line, rgb(0 0 0 / 0.12)); }
+.verse-head span:first-child { text-align: center; }
+.verse-head span:nth-child(2) { text-align: right; }
+@media (max-width: 900px) {
+  .verse-head { display: none; }
+  .verse-table li, .verse-table.with-latin li, .verse-table.with-pt li, .verse-table.with-pt.with-latin li { grid-template-columns: 2.75rem minmax(0, 1fr); }
+  .verse-table .translit, .verse-table .pt { grid-column: 2; padding-top: 0; }
+}
 
 /* Loja */
 .books-shop { display: grid; gap: 20px; }

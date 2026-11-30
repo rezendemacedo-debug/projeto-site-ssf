@@ -2,8 +2,8 @@
  * Preparo do texto hebraico para leitura em voz alta e transliteração em letras do português.
  *
  * O Nome de Deus nunca é pronunciado nem escrito por extenso: na voz e na transliteração,
- * o Tetragrama vira "Hashem" (ou "Elokim", quando vocalizado assim), Elohim vira "Elokim",
- * Shaddai vira "Shakai" e Yah vira "Kah". Pendente de revisão rabínica
+ * o Tetragrama vira "Hashem" (ou "Elohim", quando vocalizado assim), Elohim é lido como está
+ * escrito (pronúncia de Jerusalém), Shaddai vira "Shakai" e Yah vira "Kah". Pendente de revisão rabínica
  * (docs/CONFORMIDADE-HALACHICA.md).
  */
 
@@ -66,18 +66,19 @@ export function divineName(word: string): Substitute | null {
   const tetra = /^([ובלכמהש]?)יהוה$/.exec(bare);
   if (tetra) {
     const prefix = tetra[1];
-    // Vocalizado com as vogais de Elohim (ex.: אֲדֹנָי יֱהֹוִה): lê-se Elokim.
-    const name = w.includes(HIRIQ) ? { hebrew: "אֱלֹקִים", latin: "Elokim" } : { hebrew: "הַשֵּׁם", latin: "Hashem" };
+    // Vocalizado com as vogais de Elohim (ex.: אֲדֹנָי יֱהֹוִה): lê-se Elohim.
+    const name = w.includes(HIRIQ) ? { hebrew: "אֱלֹהִים", latin: "Elohim" } : { hebrew: "הַשֵּׁם", latin: "Hashem" };
     return prefix ? { hebrew: prefix + SHVA + name.hebrew, latin: `${PREFIX_SOUND[prefix]}-${name.latin}` } : name;
   }
   const elohim = /^([ובלכמהש]{0,2})אל(ו?)ה(ים|י|יך|יכם|יכן|ינו|יו|יה|יהם|יהן|ך|נו)?$/.exec(bare);
   // "אלה" sozinho é "estes" (אֵלֶּה); Eloah se escreve com vav ou com mapiq no he.
   if (elohim && (elohim[3] || elohim[2] || /הּ/.test(w))) {
-    // Troca só o he da raiz (o prefixo הָ de "haElohim" fica).
+    // Lido como está escrito; só a grafia latina ganha maiúscula (o prefixo הָ de "haElohim" fica à parte).
     const start = w.indexOf("א");
-    const hebrew = w.slice(0, start) + w.slice(start).replace("ה", "ק");
+    const hebrew = w;
+    // Com os te'amim da palavra original, para a sílaba tônica (Elohêcha).
     const prefix = transliterateWord(hebrew.slice(0, start));
-    const stem = transliterateWord(hebrew.slice(start));
+    const stem = transliterateWord(word.normalize("NFD")).slice(prefix.length);
     return { hebrew, latin: (prefix ? `${prefix}-` : "") + stem.charAt(0).toUpperCase() + stem.slice(1) };
   }
   if (bare === "שדי" && w.includes(SHIN_DOT) && w.includes(PATAH) && w.includes(DAGESH)) return { hebrew: "שַׁקַּי", latin: "Shakai" };
@@ -128,7 +129,7 @@ function stressedLetter(ls: Letter[], verseEnd: boolean) {
   if (found >= 0) return found;
   // Pashta dupla: a primeira marca a sílaba tônica.
   const pashtas = ls.flatMap((l, i) => (l.marks.includes("֙") ? [i] : []));
-  return pashtas.length > 1 ? pashtas[0] : -1;
+  return pashtas.length > 1 ? pashtas[0] ?? -1 : -1;
 }
 
 /**
@@ -165,17 +166,52 @@ const CONSONANTS: Record<string, [hard: string, soft: string]> = {
   "א": ["", ""], "ב": ["b", "v"], "ג": ["g", "g"], "ד": ["d", "d"], "ה": ["h", "h"], "ו": ["v", "v"],
   "ז": ["z", "z"], "ח": ["ch", "ch"], "ט": ["t", "t"], "י": ["y", "y"], "כ": ["k", "ch"], "ך": ["k", "ch"],
   "ל": ["l", "l"], "מ": ["m", "m"], "ם": ["m", "m"], "נ": ["n", "n"], "ן": ["n", "n"], "ס": ["s", "s"],
-  "ע": ["", ""], "פ": ["p", "f"], "ף": ["p", "f"], "צ": ["tz", "tz"], "ץ": ["tz", "tz"], "ק": ["k", "k"],
+  "ע": ["", ""], "פ": ["p", "f"], "ף": ["p", "f"], "צ": ["ts", "ts"], "ץ": ["ts", "ts"], "ק": ["k", "k"],
   "ר": ["r", "r"], "ש": ["sh", "sh"], "ת": ["t", "t"],
 };
 
 const isVowel = (c: string | undefined) => !!c && "aeiou".includes(c);
+const METEG = "\u05BD";
+// Convenção dos sidurim e materiais judaicos brasileiros (Chabad, CIP, Morashá): ê e ô fechados, á, í, ú.
+const ACCENT: Record<string, string> = { a: "á", e: "ê", i: "í", o: "ô", u: "ú" };
 
-/** Translitera uma palavra vocalizada, na pronúncia sefaradi/israelense, para leitores de português. */
-export function transliterateWord(word: string): string {
-  const ls = letters(word.normalize("NFD").replace(TAAMIM, ""));
+/**
+ * Acento na sílaba tônica, como nos sidurim brasileiros: sempre na penúltima ou antes
+ * (Mêlech, Elohêcha, hashamáyim) e na última quando a palavra termina em vogal (Atá, levavechá).
+ */
+function markStress(out: string, at: number): string {
+  const vowels = [...out].flatMap((c, i) => (isVowel(c) ? [i] : []));
+  if (vowels.length < 2 || at < 0) return out;
+  const pos = vowels.find((v) => v >= at);
+  if (pos === undefined) return out;
+  const fromEnd = vowels.length - 1 - vowels.indexOf(pos);
+  const c = out[pos]!;
+  const hiatus = "iu".includes(c) && (isVowel(out[pos - 1]) || isVowel(out[pos + 1]));
+  const accent = hiatus || fromEnd >= 1 || isVowel(out.at(-1));
+  return accent ? out.slice(0, pos) + ACCENT[c] + out.slice(pos + 1) : out;
+}
+
+/** Translitera uma palavra vocalizada, na pronúncia sefaradi, para leitores de português. */
+export function transliterateWord(word: string, verseEnd = false): string {
+  // Com os te'amim: indicam a sílaba tônica e o meteg (que torna sonoro o shva seguinte).
+  const raw = letters(word.normalize("NFD"));
+  const ls = raw.map((l) => ({ base: l.base, marks: l.marks.replace(TAAMIM, "") }));
+  // Sem te'am que marque a sílaba tônica (palavra antes de maqaf), vale a última sílaba.
+  let stress = stressedLetter(raw, verseEnd);
+  // Segolados sem te'am que os marque (עֵ֚שֶׂב, דֶּ֠שֶׁא): tônica na penúltima.
+  if (stress < 0) {
+    // Vogais plenas (sem shva nem hataf).
+    const voiced = ls.flatMap((l, i) => (vowelOf(l) && vowelOf(l) !== SHVA && !/[ֱ-ֳ]/.test(l.marks) ? [i] : []));
+    const lastV = voiced.at(-1);
+    const furtive = lastV === ls.length - 1 && /[חע]/.test(ls[lastV]!.base) && ls[lastV]!.marks.includes(PATAH);
+    if (voiced.length >= 2 && lastV !== undefined && (furtive || (ls[lastV]!.marks.includes("ֶ") && lastV < ls.length - 1))) {
+      stress = voiced.at(-2) ?? -1;
+    }
+  }
+  let stressAt = stress < 0 ? Infinity : -1;
   let out = "";
   ls.forEach((l, i) => {
+    if (i === stress) stressAt = out.length;
     const last = i === ls.length - 1;
     const prev = ls[i - 1];
     const prevVowel = prev ? vowelOf(prev) : "";
@@ -194,35 +230,45 @@ export function transliterateWord(word: string): string {
       if (next?.base === "ו" && !next.marks && i + 2 === ls.length) return;
       return void (out += prevVowel && "ie".includes(prevVowel) ? "" : isVowel(out.at(-1)) ? "i" : "");
     }
-    if (l.base === "ה" && last && !vowel && !dagesh) return;
+    if (l.base === "ה" && last && !vowel) return;
 
-    if (vowel === SHVA) vowel = isVocalShva(ls, i) ? "e" : "";
+    if (vowel === SHVA) {
+      const afterShuruk = i === 1 && ls[0]!.base === "ו" && ls[0]!.marks.includes(DAGESH) && !vowelOf(ls[0]!);
+      // Yod com shva depois de "a" longo, de meteg ou do vav conversivo: hayetá, vayehí, vayevárej.
+      const yod = l.base === "י" && !last &&
+        ((prev?.marks.includes(QAMATS) && next?.base === "ת") || raw[i - 1]?.marks.includes(METEG) || (i === 1 && prev?.base === "ו"));
+      // Na fala de Jerusalém, o shva depois de dagesh forte só soa antes de gutural (hagdolim, mas hame'orot).
+      const forte = dagesh && !!prevVowel && prevVowel !== SHVA && /[אהחע]/.test(next?.base ?? "");
+      vowel = i === 0 || prevVowel === SHVA || afterShuruk || yod || forte ? "e" : "";
+    }
 
     let sound = CONSONANTS[l.base]?.[dagesh ? 0 : 1] ?? "";
     if (l.base === "ש" && l.marks.includes(SIN_DOT)) sound = "s";
-    if ((l.base === "א" || l.base === "ע") && vowel && isVowel(out.at(-1))) sound = "'";
-    if (sound === "g" && (vowel === "e" || vowel === "i")) sound = "gu";
+    // Em português, s entre vogais soaria z: dobra (éssev).
     if (sound === "s" && isVowel(out.at(-1)) && vowel) sound = "ss";
     // Patach furtivo (רוּחַ): a vogal soa antes da consoante final.
     if (last && vowel === "a" && l.marks.includes(PATAH) && (l.base === "ח" || l.base === "ע" || (l.base === "ה" && dagesh))) {
-      out += "a" + sound;
+      out += "a" + (l.base === "ח" ? "ch" : "");
       return;
     }
     out += sound + vowel;
   });
-  return out;
+  return markStress(out, stressAt === Infinity ? Math.max(...[...out].flatMap((c, i) => (isVowel(c) ? [i] : [-1]))) : stressAt);
 }
 
 /** Transliteração de um versículo, com os Nomes substituídos. */
 export function transliterate(verse: string): string {
-  const text = clean(verse)
+  const text = readQere(verse.normalize("NFD"))
+    .replace(/[׀׆]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
     .split(/(\s+|־)/)
     .map((part) => {
       if (part === MAQAF) return "-";
       if (/^\s+$/.test(part)) return " ";
       const end = part.includes(SOF_PASUQ) ? "." : "";
       const word = part.replaceAll(SOF_PASUQ, "");
-      return (divineName(word)?.latin ?? transliterateWord(word)) + end;
+      return (divineName(word)?.latin ?? transliterateWord(word, !!end)) + end;
     })
     .join("")
     .replace(/\s+/g, " ")
