@@ -128,11 +128,35 @@ export async function setMemberStatus(form: FormData) {
   const id = String(form.get("id"));
   if (id === admin.id) return;
   await userRepository.setStatus(id, form.get("status") === "active" ? "active" : "blocked");
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
+}
+
+/** A administração envia ao membro o link de nova senha (o mesmo de "Esqueci a senha"). */
+export async function sendMemberResetLink(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id"));
+  const member = await userRepository.findById(id);
+  if (member) await passwordResetService.request(member.email);
+  redirect(`/admin/membros/${encodeURIComponent(id)}?aviso=link`);
+}
+
+/**
+ * Exclusão da conta e dos dados (pedido de LGPD). Exige a confirmação marcada; não apaga a
+ * própria conta nem a de outro administrador.
+ */
+export async function deleteMember(form: FormData) {
+  const admin = await requireAdmin();
+  const id = String(form.get("id"));
+  const member = await userRepository.findById(id);
+  if (!member || member.id === admin.id || member.role === "admin") redirect("/admin/membros");
+  if (form.get("confirm") !== "on") redirect(`/admin/membros/${encodeURIComponent(id)}?aviso=confirmar`);
+  await userRepository.delete(id);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/membros?aviso=removido");
 }
 
 export async function markMessageRead(form: FormData) {
   await requireAdmin();
   await messageRepository.markRead(String(form.get("id")));
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }

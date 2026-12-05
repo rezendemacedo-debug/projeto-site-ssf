@@ -28,7 +28,8 @@ Decisão de 05/12/2026: trazer para este site as funções que o Rodrigo fez (ss
 - [ ] Fase 3 — Cursos de membros: aulas liberadas por curso, progresso, quiz e dúvidas ao professor
 - [ ] Fase 4 — Agenda de encontros com confirmação de presença e lembrete por e-mail; pedido de conversa com o Rav
 - [ ] Fase 5 — Estudo do dia publicado pela administração, com aviso opcional por e-mail
-- [ ] Fase 6 — Administração: painel com números, membros (aprovar, situação), cursos e aulas, agenda, mensagens, pedidos de LGPD
+- [x] Fase 6a — Administração: abas Visão geral (números), Membros (busca, filtro, páginas, perfil, aprovar/suspender, link de nova senha, apagar conta com confirmação) e Mensagens (não lidas)
+- [ ] Fase 6b — Administração de cursos e aulas, agenda (dependem das fases 3 e 4)
 - [ ] Fase 7 — Contribuições, extrato e recibos (PIX/Asaas): **só com confirmação da direção**
 - [ ] Sidur on-line: precisa de decisão sobre texto com licença e revisão rabínica
 - [ ] Domínio próprio da SSF para e-mail (SPF, DKIM e DMARC) e hospedagem com servidor

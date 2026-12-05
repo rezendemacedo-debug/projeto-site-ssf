@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { count, desc, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { type Message, messages } from "../db/schema";
 
@@ -9,8 +9,13 @@ export class MessageRepository {
     await this.db.insert(messages).values({ ...data, id: crypto.randomUUID(), createdAt: new Date() });
   }
 
-  list() {
-    return this.db.select().from(messages).orderBy(desc(messages.createdAt)).limit(200);
+  list({ unreadOnly = false }: { unreadOnly?: boolean } = {}) {
+    return this.db.select().from(messages).where(unreadOnly ? isNull(messages.readAt) : undefined).orderBy(desc(messages.createdAt)).limit(200);
+  }
+
+  async countUnread() {
+    const [row] = await this.db.select({ n: count() }).from(messages).where(isNull(messages.readAt));
+    return row?.n ?? 0;
   }
 
   async markRead(id: string) {

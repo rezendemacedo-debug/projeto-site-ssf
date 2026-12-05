@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { IS_STATIC, NAV } from "@/content/site";
 import { Logo } from "./logo";
 
@@ -10,6 +10,8 @@ import { Logo } from "./logo";
 export function Header() {
   const path = usePathname();
   const strip = useRef<HTMLDivElement>(null);
+  const signedIn = useSyncExternalStore(noop, readSignedIn, () => false);
+  const inMembers = path.startsWith("/membros") || path.startsWith("/admin");
 
   // Na faixa que desliza, mantém à vista a seção atual.
   useEffect(() => {
@@ -22,7 +24,7 @@ export function Header() {
       <div className="wrap header-top">
         <Link href="/" className="brand"><Logo />Sinagoga Sem Fronteiras</Link>
         <div className="header-actions">
-          {!IS_STATIC && <Link href="/membros">Entrar</Link>}
+          {!IS_STATIC && <Link href="/membros" className={inMembers ? "active" : undefined} aria-current={inMembers ? "page" : undefined}>{signedIn ? "Área de membros" : "Entrar"}</Link>}
           <div className="header-donate">
             <Link href="/doar" className="btn gold small">Doação/Tzedaká</Link>
             <em>Não efetuar doação no Shabat e Yom Tov</em>
@@ -36,4 +38,11 @@ export function Header() {
       </nav>
     </header>
   );
+}
+
+const noop = () => () => {};
+
+/** Aviso gravado no login (ssf_logado); a sessão de verdade fica num cookie que o navegador não lê. */
+function readSignedIn() {
+  return document.cookie.split("; ").includes("ssf_logado=1");
 }

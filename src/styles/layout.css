@@ -41,3 +41,4 @@
 /* Celular deitado: a tela é baixa demais para um cabeçalho fixo. */
 @media (max-height: 500px) { .site-header { position: static; } }
 .site-footer { padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+.header-actions > a.active { color: var(--gold-light); border-bottom: 2px solid var(--gold); }

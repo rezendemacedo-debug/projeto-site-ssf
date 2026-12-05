@@ -6,6 +6,8 @@ import { authService } from "../container";
 
 const COOKIE = "ssf_session";
 const SIGNUP_COOKIE = "ssf_cadastro";
+/** Só um aviso para o topo do site mostrar "Área de membros"; não dá acesso a nada. */
+const HINT_COOKIE = "ssf_logado";
 
 /** Token que acompanha as etapas do cadastro de membro (2 horas). */
 export async function setSignupCookie(token: string) {
@@ -17,7 +19,10 @@ export async function signupToken() {
 }
 
 export async function setSessionCookie(token: string, expires: Date) {
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires });
+  const jar = await cookies();
+  const secure = process.env.NODE_ENV === "production";
+  jar.set(COOKIE, token, { httpOnly: true, secure, sameSite: "lax", path: "/", expires });
+  jar.set(HINT_COOKIE, "1", { httpOnly: false, secure, sameSite: "lax", path: "/", expires });
 }
 
 export async function endSession() {
@@ -25,6 +30,7 @@ export async function endSession() {
   const token = jar.get(COOKIE)?.value;
   if (token) await authService.logout(token);
   jar.delete(COOKIE);
+  jar.delete(HINT_COOKIE);
 }
 
 export const currentUser = cache(async () => {

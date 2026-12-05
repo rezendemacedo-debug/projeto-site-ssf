@@ -326,3 +326,11 @@ button, a, summary, select { touch-action: manipulation; -webkit-tap-highlight-c
 .course-art-text { display: grid; place-content: center; gap: 10px; text-align: center; padding: 24px; background: linear-gradient(160deg, var(--parochet), #0f1f45); color: #fff; }
 .course-art-text [lang="he"] { font-family: "Noto Serif Hebrew", serif; font-size: clamp(2.6rem, 6vw, 3.6rem); color: var(--gold-light); line-height: 1.1; }
 .course-art-text span:last-child { font-size: 1.1rem; letter-spacing: 0.02em; }
+
+/* Administração */
+.tile.kpi { display: grid; gap: 6px; text-decoration: none; color: inherit; }
+.tile.kpi strong { font-size: 2.4rem; line-height: 1; color: var(--parochet); }
+dl.rows { display: grid; gap: 0; margin: 0; }
+dl.rows .row { display: grid; grid-template-columns: minmax(140px, 1fr) 2fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+dl.rows dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { dl.rows .row { grid-template-columns: 1fr; gap: 2px; } }

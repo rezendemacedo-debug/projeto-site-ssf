@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte, like, or, type SQL } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { type NewUser, type User, users } from "../db/schema";
 
@@ -31,6 +31,29 @@ export class UserRepository {
   async create(user: NewUser) {
     const rows = await this.db.insert(users).values(user).onConflictDoNothing().returning({ id: users.id });
     return rows.length > 0;
+  }
+
+  /** Lista da administração: filtro por situação e busca por nome ou e-mail, em páginas. */
+  async search({ status, query, limit = 50, offset = 0 }: { status?: User["status"]; query?: string; limit?: number; offset?: number }) {
+    const filters: SQL[] = [];
+    if (status) filters.push(eq(users.status, status));
+    // % e _ são curingas do LIKE: saem da busca para não virarem filtro.
+    const q = query?.replace(/[%_]/g, "").trim().toLowerCase();
+    if (q) filters.push(or(like(users.name, `%${q}%`), like(users.email, `%${q}%`))!);
+    const where = filters.length ? and(...filters) : undefined;
+    const [rows, [total]] = await Promise.all([
+      this.db.select(PUBLIC_COLUMNS).from(users).where(where).orderBy(desc(users.createdAt)).limit(limit).offset(offset),
+      this.db.select({ n: count() }).from(users).where(where),
+    ]);
+    return { rows, total: total?.n ?? 0 };
+  }
+
+  /** Números da visão geral da administração. */
+  async stats(since: Date) {
+    const rows = await this.db.select({ status: users.status, n: count() }).from(users).groupBy(users.status);
+    const [recent] = await this.db.select({ n: count() }).from(users).where(gte(users.createdAt, since));
+    const by = Object.fromEntries(rows.map((r) => [r.status, r.n])) as Partial<Record<User["status"], number>>;
+    return { pending: by.pending ?? 0, active: by.active ?? 0, blocked: by.blocked ?? 0, total: rows.reduce((a, r) => a + r.n, 0), recent: recent?.n ?? 0 };
   }
 
   list() {
