@@ -70,4 +70,5 @@ A versão estática (`NEXT_PUBLIC_STATIC=1`) não tem login, formulários nem AP
 - `npm run cf:build` gera o Worker (`@opennextjs/cloudflare`); `npm run cf:deploy` aplica as migrações no D1 e publica. O build recusa rodar com `.env` na pasta, porque o adaptador embutiria os valores no Worker (`scripts/cf-guard.ts`).
 - Banco: `src/server/db/driver.ts` (libSQL, Mac e testes) e `driver.cloudflare.ts` (D1, binding `DB`), trocados por `turbopack.resolveAlias` quando `CLOUDFLARE=1`.
 - Configuração em `wrangler.jsonc` (`vars`: `SITE_URL`, `ADMIN_EMAIL`); segredos (`RESEND_API_KEY`, `MAIL_FROM`) com `wrangler secret put`. Páginas prontas no KV (`open-next.config.ts`).
+- No ar em https://sinagoga-sem-fronteiras.sinagoga-sem-fronteiras.workers.dev (D1 `ssf` na região ENAM, a mais próxima do Brasil). `src/proxy.server.ts` leva http:// para https://. Publicar: `CLOUDFLARE_ACCOUNT_ID=… npm run cf:deploy` com o `.env` fora da pasta.
 - Administrador no D1: `ADMIN_NAME=… ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run cf:admin -- --remote` (o hash é feito no Mac).

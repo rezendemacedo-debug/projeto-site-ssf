@@ -11,9 +11,9 @@
   "observability": { "enabled": true },
   "limits": { "cpu_ms": 1000 },
   // ADMIN_EMAIL: único e-mail com acesso à administração (o do Rav).
-  "vars": { "NODE_ENV": "production", "ADMIN_EMAIL": "rabino.teste@example.com", "SITE_URL": "PREENCHER" },
+  "vars": { "NODE_ENV": "production", "ADMIN_EMAIL": "rabino.teste@example.com", "SITE_URL": "https://sinagoga-sem-fronteiras.sinagoga-sem-fronteiras.workers.dev" },
   // Os ids abaixo vêm da conta (npm run cf:setup); não são segredos.
-  "d1_databases": [{ "binding": "DB", "database_name": "ssf", "database_id": "PREENCHER", "migrations_dir": "drizzle" }],
-  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "PREENCHER" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "ssf", "database_id": "0aea4ee3-f533-4a57-84b1-41032adc48d1", "migrations_dir": "drizzle" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "3c7c57d09c1045fa944a7a33c21c38a5" }],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sinagoga-sem-fronteiras" }]
 }
