@@ -45,6 +45,10 @@ export class UserRepository {
     await this.db.update(users).set({ emailVerifiedAt: at }).where(eq(users.id, id));
   }
 
+  async setPasswordHash(id: string, passwordHash: string) {
+    await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
+  }
+
   async delete(id: string) {
     await this.db.delete(users).where(eq(users.id, id));
   }

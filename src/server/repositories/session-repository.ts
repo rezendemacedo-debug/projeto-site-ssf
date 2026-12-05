@@ -22,4 +22,9 @@ export class SessionRepository {
   async delete(tokenHash: string) {
     await this.db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
   }
+
+  /** Encerra todas as sessões do membro (por exemplo, depois de trocar a senha). */
+  async deleteForUser(userId: string) {
+    await this.db.delete(sessions).where(eq(sessions.userId, userId));
+  }
 }

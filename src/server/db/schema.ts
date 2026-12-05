@@ -55,6 +55,19 @@ export const emailCodes = sqliteTable(
   (t) => [index("email_codes_user").on(t.userId)],
 );
 
+/** Pedido de nova senha. O token só existe no link enviado por e-mail; o banco guarda o hash. */
+export const passwordResets = sqliteTable(
+  "password_resets",
+  {
+    tokenHash: text().primaryKey(),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: integer({ mode: "timestamp" }).notNull(),
+    usedAt: integer({ mode: "timestamp" }),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("password_resets_user").on(t.userId)],
+);
+
 export const savedLessons = sqliteTable(
   "saved_lessons",
   {
@@ -86,4 +99,5 @@ export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Message = typeof messages.$inferSelect;
 export type EmailCode = typeof emailCodes.$inferSelect;
+export type PasswordReset = typeof passwordResets.$inferSelect;
 export type SavedKind = (typeof savedLessons.$inferSelect)["kind"];

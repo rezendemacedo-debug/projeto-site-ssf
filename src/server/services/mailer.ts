@@ -36,9 +36,11 @@ export class ConsoleMailer implements Mailer {
   }
 }
 
-/** Produção sem provedor configurado: falha de forma explícita, sem fingir que enviou. */
+/** Produção sem provedor configurado (ou com remetente que cairia no spam): falha de forma explícita, sem fingir que enviou. */
 export class UnconfiguredMailer implements Mailer {
+  constructor(private readonly reason = "Envio de e-mail não configurado: defina RESEND_API_KEY e MAIL_FROM.") {}
+
   async send(): Promise<void> {
-    throw new Error("Envio de e-mail não configurado: defina RESEND_API_KEY e MAIL_FROM.");
+    throw new Error(this.reason);
   }
 }

@@ -17,12 +17,27 @@ Escolha um item, abra uma issue dizendo que vai trabalhar nele e siga o [guia](.
 - [ ] Explicação curta dos termos hebraicos na interface
 - [ ] Mais cidades no calendário
 
+## Funções de membros (modelo: sistema do Rodrigo, refeito neste código)
+
+Decisão de 05/12/2026: trazer para este site as funções que o Rodrigo fez (ssf.limkor.com.br), uma fase por vez, com testes. Só funcionam na versão com servidor.
+
+- [x] Fase 1 — Entrada: esqueci a senha por link de uso único; remetente de e-mail com domínio próprio (`npm run email:check`)
+- [ ] Fase 1b — Entrada por link mágico no e-mail (sem senha)
+- [ ] Fase 2 — Área do membro: resumo, perfil editável, aulas salvas, sequência de estudo
+- [ ] Fase 3 — Cursos de membros: aulas liberadas por curso, progresso, quiz e dúvidas ao professor
+- [ ] Fase 4 — Agenda de encontros com confirmação de presença e lembrete por e-mail; pedido de conversa com o Rav
+- [ ] Fase 5 — Estudo do dia publicado pela administração, com aviso opcional por e-mail
+- [ ] Fase 6 — Administração: painel com números, membros (aprovar, situação), cursos e aulas, agenda, mensagens, pedidos de LGPD
+- [ ] Fase 7 — Contribuições, extrato e recibos (PIX/Asaas): **só com confirmação da direção**
+- [ ] Sidur on-line: precisa de decisão sobre texto com licença e revisão rabínica
+- [ ] Domínio próprio da SSF para e-mail (SPF, DKIM e DMARC) e hospedagem com servidor
+
 ## Engenharia
 
 - [ ] Testar em aparelhos físicos e no Safari
 - [ ] Testes de interface automatizados (Playwright) e de acessibilidade
 - [ ] Publicar a versão com servidor: hospedagem (Vercel ou Docker), banco oficial (Turso/libSQL, `DATABASE_URL`) e provedor de e-mail (`RESEND_API_KEY`, `MAIL_FROM` com domínio da SSF verificado). Com isso o cadastro com código por e-mail entra no ar.
-- [ ] Recuperação de senha por e-mail
+- [x] Recuperação de senha por e-mail (05/12/2026)
 - [ ] Paginação na administração
 - [ ] Sincronização automática do acervo do YouTube
 - [ ] Melhorar o classificador de aulas, com testes

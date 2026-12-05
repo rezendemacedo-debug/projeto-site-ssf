@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authService, lessonService, messageRepository, rateLimiter, savedLessonRepository, userRepository } from "../container";
+import { authService, lessonService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
 import { type FormState, TOO_MANY, validate } from "./form";
-import { contactSchema, loginSchema } from "./schemas";
+import { contactSchema, forgotSchema, loginSchema, resetSchema } from "./schemas";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
 
 export type { FormState } from "./form";
@@ -31,6 +31,29 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   }
   await setSessionCookie(result.token, result.expiresAt);
   redirect("/membros");
+}
+
+const FORGOT_SENT = "Se este e-mail tiver cadastro, enviamos um link para criar uma nova senha. Ele vale por 60 minutos.";
+
+export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
+  const { data, errors } = validate(forgotSchema, form);
+  if (!data) return { errors };
+  const ipOk = await rateLimiter.allow(`forgot-ip:${await clientIp()}`, 10, 3600);
+  const emailOk = await rateLimiter.allow(`forgot:${data.email}`, 3, 3600);
+  if (!ipOk || !emailOk) return TOO_MANY;
+  await passwordResetService.request(data.email);
+  return { ok: true, message: FORGOT_SENT };
+}
+
+/** O token vem ligado à ação pela página (`bind`), não de um campo do formulário. */
+export async function resetPassword(token: string, _: FormState, form: FormData): Promise<FormState> {
+  const { data, errors } = validate(resetSchema, form);
+  if (!data) return { errors };
+  if (!(await rateLimiter.allow(`reset-ip:${await clientIp()}`, 20, 3600))) return TOO_MANY;
+  const result = await passwordResetService.reset(token, data.password);
+  if (result === "expired") return { message: "Este link venceu. Peça um novo em \"Esqueci a senha\"." };
+  if (result === "invalid") return { message: "Este link não vale mais. Peça um novo em \"Esqueci a senha\"." };
+  return { ok: true, message: "Senha trocada. Entre com a nova senha." };
 }
 
 export async function logout() {

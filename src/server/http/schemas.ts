@@ -48,6 +48,11 @@ export const profileSchema = z.object({
   tier: choice(MEMBERSHIP_TIERS.map((o) => o.value)),
 });
 
+export const forgotSchema = z.object({ email });
+
+export const resetSchema = z.object({ password, confirm: z.string().max(200) })
+  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "As duas senhas precisam ser iguais." });
+
 export const loginSchema = z.object({ email, password: z.string().min(1, "Informe a senha.").max(200) });
 
 const slugs = CATEGORIES.map((c) => c.slug);

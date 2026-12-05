@@ -29,6 +29,8 @@ Registro do que foi decidido até 25/11/2026 e por quê. Ao mudar uma decisão, 
 | Transliteração e tabela do Tanach | Tabela # · hebraico · transliteração · português. Transliteração na convenção dos sidurim e materiais judaicos brasileiros (Chabad em português, CIP, Revista Morashá): ch para ח e כ raspado (não o j espanhol), ts para צ, ss entre vogais, acento na sílaba tônica pelos te'amim (ê e ô fechados; á, í, ú), sem apóstrofo no álef e no áyin | Pedido do usuário e do Rabino em 29/11/2026: "a transliteração que nós, falantes de português, falamos"; o estilo de shalomhaverim.org (com j) foi recusado |
 | Menu | "Biblioteca" passou a se chamar "Tanach" (endereço `/biblioteca` mantido) | Pedido do usuário em 29/11/2026 |
 | Loja | Página `/loja` com "Livros do Rav". Só a Davar Artigos Judaicos (loja do filho do Rav, que vende todas as obras dele), com a logo dela; outras lojas e editoras não aparecem. Sem copiar preços; links suspensos em Shabat e Yom Tov | Pedido do usuário em 29/11/2026 |
+| Funções de membros | Refazer neste código, por fases, as funções do sistema do Rodrigo (login, área de membros, cursos, agenda, administração); pagamentos só com a direção | Decisão do usuário em 05/12/2026: um só código, com testes e as regras do projeto |
+| E-mail | Remetente só de domínio próprio da SSF, com SPF, DKIM e DMARC; e-mail gratuito é recusado em produção | No sistema do Rodrigo a recuperação de senha caía no spam (domínio sem SPF e com DMARC em quarentena) |
 | Hospedagem | GitHub Pages para o site público | Simples e gratuito |
 | Aplicativo | Site instalável (PWA) | Um só código para Android, iOS e tablets |
 

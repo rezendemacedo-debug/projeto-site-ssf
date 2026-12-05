@@ -1,8 +1,10 @@
 import "server-only";
+import { senderProblem } from "@/domain/mail-sender";
 import { db } from "./db/client";
 import { CatalogRepository } from "./repositories/catalog-repository";
 import { EmailCodeRepository } from "./repositories/email-code-repository";
 import { MessageRepository } from "./repositories/message-repository";
+import { PasswordResetRepository } from "./repositories/password-reset-repository";
 import { SavedLessonRepository } from "./repositories/saved-lesson-repository";
 import { SefariaClient } from "./repositories/sefaria-client";
 import { SessionRepository } from "./repositories/session-repository";
@@ -14,12 +16,19 @@ import { LibraryService } from "./services/library-service";
 import { ConsoleMailer, type Mailer, ResendMailer, UnconfiguredMailer } from "./services/mailer";
 import { MemberSignupService } from "./services/member-signup-service";
 import { PasswordHasher } from "./services/password-hasher";
+import { PasswordResetService } from "./services/password-reset-service";
 import { RateLimiter } from "./services/rate-limiter";
 
 function createMailer(): Mailer {
   const { RESEND_API_KEY: key, MAIL_FROM: from } = process.env;
-  if (key && from) return new ResendMailer(key, from);
-  return process.env.NODE_ENV === "production" ? new UnconfiguredMailer() : new ConsoleMailer();
+  const production = process.env.NODE_ENV === "production";
+  if (key && from) {
+    const problem = senderProblem(from);
+    if (problem && production) return new UnconfiguredMailer(problem);
+    if (problem) console.warn(`[e-mail] ${problem}`);
+    return new ResendMailer(key, from);
+  }
+  return production ? new UnconfiguredMailer() : new ConsoleMailer();
 }
 
 /** Ponto único de composição das dependências do servidor. */
@@ -27,8 +36,12 @@ export const userRepository = new UserRepository(db);
 const passwordHasher = new PasswordHasher();
 export const messageRepository = new MessageRepository(db);
 export const savedLessonRepository = new SavedLessonRepository(db);
-export const authService = new AuthService(userRepository, new SessionRepository(db), passwordHasher);
-export const memberSignupService = new MemberSignupService(userRepository, new EmailCodeRepository(db), passwordHasher, createMailer(), process.env.SITE_URL ?? "http://localhost:3000");
+const sessionRepository = new SessionRepository(db);
+const mailer = createMailer();
+const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+export const authService = new AuthService(userRepository, sessionRepository, passwordHasher);
+export const memberSignupService = new MemberSignupService(userRepository, new EmailCodeRepository(db), passwordHasher, mailer, siteUrl);
+export const passwordResetService = new PasswordResetService(userRepository, new PasswordResetRepository(db), sessionRepository, passwordHasher, mailer, siteUrl);
 export const lessonService = new LessonService(new CatalogRepository());
 export const rateLimiter = new RateLimiter(db);
 export const libraryService = new LibraryService(new SefariaClient(), new TranslationRepository());
