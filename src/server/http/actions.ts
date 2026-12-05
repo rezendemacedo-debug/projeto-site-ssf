@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
-import { type FormState, TOO_MANY, validate } from "./form";
-import { contactSchema, forgotSchema, loginSchema, resetSchema } from "./schemas";
+import { accountService, authService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
+import { echo, type FormState, TOO_MANY, validate } from "./form";
+import { changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
+import { SACRED_PAUSED, sacredPause } from "./sacred";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
 
 export type { FormState } from "./form";
@@ -75,6 +76,36 @@ export async function enterWithLink(token: string, _: FormState): Promise<FormSt
   if (!session.ok) return { message: "Não foi possível entrar." };
   await setSessionCookie(session.token, session.expiresAt);
   redirect("/membros");
+}
+
+export async function updateMyProfile(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  if (sacredPause()) return SACRED_PAUSED;
+  const { data, errors } = validate(profileSchema, form);
+  if (!data) return { errors, values: echo(form) };
+  await userRepository.updateProfile(user.id, data);
+  revalidatePath("/membros/perfil");
+  return { ok: true, message: "Perfil salvo." };
+}
+
+export async function changeMyPassword(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const { data, errors } = validate(changePasswordSchema, form);
+  if (!data) return { errors };
+  if (!(await rateLimiter.allow(`change-password:${user.id}`, 5, 900))) return TOO_MANY;
+  if (!(await accountService.changePassword(user.email, data.current, data.password))) return { errors: { current: "Senha atual incorreta." } };
+  // A troca encerrou todas as sessões; este aparelho continua conectado com uma nova.
+  const session = await authService.startSession(user.id);
+  if (session.ok) await setSessionCookie(session.token, session.expiresAt);
+  return { ok: true, message: "Senha trocada. Os outros aparelhos precisarão entrar de novo." };
+}
+
+export async function requestAccountDeletion(_: FormState): Promise<FormState> {
+  const user = await requireUser();
+  if (sacredPause()) return SACRED_PAUSED;
+  if (!(await rateLimiter.allow(`delete-request:${user.id}`, 2, 86_400))) return TOO_MANY;
+  await accountService.requestDeletion(user);
+  return { ok: true, message: "Pedido enviado. A administração vai confirmar a exclusão pelo seu e-mail." };
 }
 
 export async function logout() {

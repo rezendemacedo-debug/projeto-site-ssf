@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LessonGrid } from "@/components/lessons/lesson-card";
+import { MemberTabs } from "@/components/membership/member-tabs";
 import { PageHead } from "@/components/ui/page-head";
 import type { Lesson } from "@/domain/lesson";
 import { lessonService, savedLessonRepository } from "@/server/container";
@@ -16,11 +17,12 @@ export default async function Members() {
   const [favorites, watched] = await Promise.all([pick("favorite"), pick("watched")]);
   return (
     <>
-      <PageHead title={`Shalom, ${user.name.split(" ")[0]}`}>Seu estudo na Sinagoga Sem Fronteiras.</PageHead>
+      <PageHead title={`Shalom, ${user.givenName || user.name.split(" ")[0]}`}>Seu estudo na Sinagoga Sem Fronteiras.</PageHead>
       <div className="wrap" style={{ paddingBottom: 96 }}>
+        <MemberTabs current="/membros" admin={user.role === "admin"} />
         <div className="actions" style={{ marginTop: 0 }}>
           <Link className="btn" href="/aulas">Explorar aulas</Link>
-          {user.role === "admin" && <Link className="btn ghost" href="/admin">Administração</Link>}
+          <Link className="btn ghost" href="/parasha">Porção da semana</Link>
           <form action={logout}><button className="btn ghost">Sair</button></form>
         </div>
         <Shelf title="Favoritas" lessons={favorites} empty="Abra uma aula e adicione aos favoritos para encontrá-la aqui." />

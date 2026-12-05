@@ -8,7 +8,7 @@ export interface FormState {
   values?: Record<string, string>;
 }
 
-const SECRET_FIELDS = new Set(["password", "confirm", "code"]);
+const SECRET_FIELDS = new Set(["password", "confirm", "current", "code"]);
 
 export function echo(form: FormData) {
   const values: Record<string, string> = {};

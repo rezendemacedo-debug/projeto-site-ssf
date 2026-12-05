@@ -11,6 +11,7 @@ import { SefariaClient } from "./repositories/sefaria-client";
 import { SessionRepository } from "./repositories/session-repository";
 import { TranslationRepository } from "./repositories/translation-repository";
 import { UserRepository } from "./repositories/user-repository";
+import { AccountService } from "./services/account-service";
 import { AuthService } from "./services/auth-service";
 import { LessonService } from "./services/lesson-service";
 import { LoginLinkService } from "./services/login-link-service";
@@ -47,5 +48,6 @@ export const loginLinkService = new LoginLinkService(userRepository, new LoginLi
 export const passwordResetService = new PasswordResetService(userRepository, new PasswordResetRepository(db), sessionRepository, passwordHasher, mailer, siteUrl);
 export const lessonService = new LessonService(new CatalogRepository());
 export const rateLimiter = new RateLimiter(db);
+export const accountService = new AccountService(userRepository, sessionRepository, savedLessonRepository, messageRepository, passwordHasher);
 export const libraryService = new LibraryService(new SefariaClient(), new TranslationRepository());
 export { calendarService } from "./services/hebrew-calendar-service";

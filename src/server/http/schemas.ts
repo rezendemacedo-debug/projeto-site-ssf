@@ -53,6 +53,9 @@ export const forgotSchema = z.object({ email });
 export const resetSchema = z.object({ password, confirm: z.string().max(200) })
   .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "As duas senhas precisam ser iguais." });
 
+export const changePasswordSchema = z.object({ current: z.string().min(1, "Informe a senha atual.").max(200), password, confirm: z.string().max(200) })
+  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "As duas senhas precisam ser iguais." });
+
 export const loginSchema = z.object({ email, password: z.string().min(1, "Informe a senha.").max(200) });
 
 const slugs = CATEGORIES.map((c) => c.slug);
