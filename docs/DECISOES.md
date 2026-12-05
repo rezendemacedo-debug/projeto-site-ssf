@@ -16,7 +16,7 @@ Registro do que foi decidido até 25/11/2026 e por quê. Ao mudar uma decisão, 
 | Biblioteca | Só a seção Tanach do Sefaria, em hebraico, com edições de licença livre | Pedido da direção e direitos autorais |
 | Comentários modernos | Só link externo | Aguardam orientação rabínica |
 | Tradução | Duas colunas sem linha; poucos capítulos provisórios, marcados como pendentes | Não há tradução ortodoxa licenciada |
-| Cursos | Link oficial de venda, sem copiar preços | Preços variam por promoção |
+| Cursos | Link oficial de venda, sem copiar preços. Artes do site oficial só nas que não têm preço impresso (Hebraico, Festas, Parashá, Valores) | Preços variam por promoção; decisão do usuário em 05/12/2026 |
 | Vídeos de música | Ocultos | Questão de kol ishá, a decidir |
 | Canal Lady Law | Entram só as aulas do Rav Ventura (título com "Ventura", 10 minutos ou mais); músicas, política e vídeos curtos ficam fora | Pedido do usuário em 05/12/2026; kol ishá e foco em Torá |
 | Cabalá | Só noções introdutórias | Cuidado com o tema |

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CourseActions } from "@/components/courses/course-actions";
 import { WeeklyPortion } from "@/components/parasha/weekly-portion";
@@ -26,6 +27,7 @@ export default async function CoursePage({ params }: Props) {
       <PageHead title={course.name} hebrew={course.hebrew}>{course.summary}</PageHead>
       <section className="section"><div className="wrap cols">
         <div className="stack">
+          {course.image && <Image className="course-art" src={course.image} alt={`Curso ${course.name}`} sizes="(max-width: 800px) 100vw, 480px" />}
           <h2>{course.format}</h2>
           {course.details.map((d) => <p key={d}>{d}</p>)}
           <CourseActions course={course} />

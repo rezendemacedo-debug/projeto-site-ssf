@@ -320,3 +320,9 @@ button, a, summary, select { touch-action: manipulation; -webkit-tap-highlight-c
 .tabs a { color: var(--muted); padding: 12px 0 10px; min-height: 44px; white-space: nowrap; border-bottom: 3px solid transparent; }
 .tabs a:hover { color: var(--text); }
 .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--gold, currentColor); font-weight: 600; }
+
+/* Arte dos cursos (site oficial) */
+.course-art { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 18px; }
+.course-art-text { display: grid; place-content: center; gap: 10px; text-align: center; padding: 24px; background: linear-gradient(160deg, var(--parochet), #0f1f45); color: #fff; }
+.course-art-text [lang="he"] { font-family: "Noto Serif Hebrew", serif; font-size: clamp(2.6rem, 6vw, 3.6rem); color: var(--gold-light); line-height: 1.1; }
+.course-art-text span:last-child { font-size: 1.1rem; letter-spacing: 0.02em; }
