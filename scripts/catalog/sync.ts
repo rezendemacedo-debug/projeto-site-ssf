@@ -11,6 +11,12 @@ const CHANNEL = "https://www.youtube.com/@sinagogasemfronteiras";
 const CHANNEL_ID = "UCWyourBdWBAZEbu3ncf7y3Q";
 const MIN_SECONDS = 60;
 
+/**
+ * Outros canais com aulas do Rav. Do canal Lady Law (da Rebetzin) entram só as aulas com
+ * "Ventura" no título e 10 minutos ou mais: músicas (kol ishá), política e trechos curtos ficam fora.
+ */
+const GUEST_CHANNELS = [{ url: "https://www.youtube.com/@Ladylawoficial", include: /ventura/i, exclude: /seder|salmo|hino|hatikva|lech[aá] dodi|adon olam|alenu|osse shalom|aleluia|vehi sheamda|m[uú]sica/i, minSeconds: 600 }];
+
 interface Entry { id: string; title: string; duration?: number; view_count?: number; channel_id?: string }
 
 function list(url: string): { title: string; entries: Entry[] } {
@@ -46,6 +52,28 @@ for (const [tab, kind] of tabs) {
       kind,
       category: classify(e.title, inSeries),
     });
+  }
+}
+
+for (const guest of GUEST_CHANNELS) {
+  for (const [tab, kind] of tabs) {
+    let entries: Entry[] = [];
+    try {
+      entries = list(`${guest.url}/${tab}`).entries;
+    } catch {
+      console.warn(`aba ignorada: ${guest.url}/${tab}`);
+    }
+    for (const e of entries) {
+      if (lessons.has(e.id) || !guest.include.test(e.title) || guest.exclude.test(e.title) || (e.duration ?? 0) < guest.minSeconds) continue;
+      lessons.set(e.id, {
+        id: e.id,
+        title: e.title.trim().replace(/D['’]us/g, "Deus"),
+        seconds: e.duration ?? null,
+        views: e.view_count ?? null,
+        kind,
+        category: classify(e.title, []),
+      });
+    }
   }
 }
 

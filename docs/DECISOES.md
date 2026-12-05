@@ -18,6 +18,7 @@ Registro do que foi decidido até 25/11/2026 e por quê. Ao mudar uma decisão, 
 | Tradução | Duas colunas sem linha; poucos capítulos provisórios, marcados como pendentes | Não há tradução ortodoxa licenciada |
 | Cursos | Link oficial de venda, sem copiar preços | Preços variam por promoção |
 | Vídeos de música | Ocultos | Questão de kol ishá, a decidir |
+| Canal Lady Law | Entram só as aulas do Rav Ventura (título com "Ventura", 10 minutos ou mais); músicas, política e vídeos curtos ficam fora | Pedido do usuário em 05/12/2026; kol ishá e foco em Torá |
 | Cabalá | Só noções introdutórias | Cuidado com o tema |
 | Título da abertura | "Sinagoga Central", subtítulo em itálico "Tradição Ortodoxa" | Pedido do usuário em 25/11/2026 |
 | Porção no Sefaria | Janela nova do navegador no trecho exato; tradução do Google só se a pessoa pedir, com aviso de que não tem revisão rabínica | Pedido do usuário; tradução automática não é revisada |
