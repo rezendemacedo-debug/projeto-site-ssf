@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountService, authService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
 import { echo, type FormState, TOO_MANY, validate } from "./form";
-import { changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
+import { adminCreateMemberSchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
 import { SACRED_PAUSED, sacredPause } from "./sacred";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
 
@@ -129,6 +129,17 @@ export async function setMemberStatus(form: FormData) {
   if (id === admin.id) return;
   await userRepository.setStatus(id, form.get("status") === "active" ? "active" : "blocked");
   revalidatePath("/admin", "layout");
+}
+
+/** A administração cadastra um membro já ativo. Nenhuma mensagem é enviada. */
+export async function createMember(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(adminCreateMemberSchema, form);
+  if (!data) return { errors, values: echo(form) };
+  const created = await authService.register({ name: data.name, email: data.email, password: data.password, city: "", motivation: "" }, { status: "active", tier: data.tier });
+  if (!created) return { errors: { email: "Já existe uma conta com esse e-mail." }, values: echo(form) };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: `${data.name} cadastrado e ativo. Passe a senha a ele por um canal seguro; ele pode trocá-la em Minha conta.` };
 }
 
 /** A administração envia ao membro o link de nova senha (o mesmo de "Esqueci a senha"). */

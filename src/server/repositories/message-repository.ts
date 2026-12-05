@@ -1,4 +1,4 @@
-import { count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull, like } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { type Message, messages } from "../db/schema";
 
@@ -11,6 +11,12 @@ export class MessageRepository {
 
   list({ unreadOnly = false }: { unreadOnly?: boolean } = {}) {
     return this.db.select().from(messages).where(unreadOnly ? isNull(messages.readAt) : undefined).orderBy(desc(messages.createdAt)).limit(200);
+  }
+
+  /** Pedidos de exclusão de conta (LGPD), feitos pela área de membros. */
+  listLgpd({ openOnly = false }: { openOnly?: boolean } = {}) {
+    const lgpd = like(messages.subject, "Pedido de exclusão%");
+    return this.db.select().from(messages).where(openOnly ? and(lgpd, isNull(messages.readAt)) : lgpd).orderBy(desc(messages.createdAt)).limit(200);
   }
 
   async countUnread() {

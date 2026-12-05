@@ -1,50 +1,80 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdminTabs } from "@/components/admin/admin-tabs";
-import { PageHead } from "@/components/ui/page-head";
 import { messageRepository, userRepository } from "@/server/container";
 import { requireAdmin } from "@/server/http/session";
 
 export const metadata: Metadata = { title: "Administração", robots: { index: false } };
 
-/** Início da janela de "cadastros recentes". */
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * 86_400_000);
+/** Início do dia em São Paulo e início da janela de 30 dias. */
+function windows() {
+  const now = new Date();
+  const day = new Date(now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+  const offset = now.getTime() - day.getTime();
+  day.setHours(0, 0, 0, 0);
+  return { today: new Date(day.getTime() + offset), month: new Date(now.getTime() - 30 * 86_400_000) };
 }
+
+const date = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+const time = (d: Date) => d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 export default async function AdminOverview() {
   await requireAdmin();
-  const since = daysAgo(30);
-  const [stats, unread, pending] = await Promise.all([
-    userRepository.stats(since),
+  const { today, month } = windows();
+  const [stats, pending, unread, lgpd, signups, messages] = await Promise.all([
+    userRepository.stats(month),
+    userRepository.pendingSummary(today),
     messageRepository.countUnread(),
-    userRepository.search({ status: "pending", limit: 5 }),
+    messageRepository.listLgpd({ openOnly: true }),
+    userRepository.search({ limit: 6 }),
+    messageRepository.list(),
   ]);
-  const tiles = [
-    { n: stats.pending, label: "Aguardando aprovação", href: "/admin/membros?situacao=pending" },
-    { n: stats.active, label: "Membros ativos", href: "/admin/membros?situacao=active" },
-    { n: stats.recent, label: "Cadastros nos últimos 30 dias", href: "/admin/membros" },
-    { n: unread, label: "Mensagens não lidas", href: "/admin/mensagens?nao-lidas=1" },
+
+  const groups = [
+    { title: "Fichas · aprovação", href: "/admin/inscricoes", items: [["Aguardando", stats.pending], ["Novas hoje", pending.today], ["Mais antiga", pending.oldest ? date(pending.oldest) : "—"]] },
+    { title: "Membros", href: "/admin/membros", items: [["Ativos", stats.active], ["Novos no mês", stats.recent], ["Suspensos", stats.blocked]] },
+    { title: "Mensagens", href: "/admin/mensagens", items: [["Não lidas", unread], ["Pedidos LGPD", lgpd.length], ["Total", messages.length]] },
+  ] as const;
+
+  const actions = [
+    { href: "/admin/inscricoes", title: "Aprovar fichas", detail: "cadastros novos para revisar" },
+    { href: "/admin/membros?cadastrar=1#cadastrar", title: "Cadastrar membro", detail: "conta já ativa, sem enviar mensagem" },
+    { href: "/admin/mensagens?nao-lidas=1", title: "Ler mensagens", detail: "contato e pedidos de exclusão" },
+    { href: "/admin/estudo", title: "Publicar o estudo do dia", detail: "em construção", soon: true },
+    { href: "/admin/cursos", title: "Publicar nova aula", detail: "em construção", soon: true },
+    { href: "/admin/encontros", title: "Agendar encontro", detail: "em construção", soon: true },
   ];
+
+  const activity = [
+    ...signups.rows.map((u) => ({ at: u.createdAt, text: `Cadastro: ${u.name}`, href: `/admin/membros/${u.id}`, tag: u.status === "pending" ? "pendente" : u.status === "active" ? "ativo" : "suspenso" })),
+    ...messages.slice(0, 6).map((m) => ({ at: m.createdAt, text: `Mensagem: ${m.subject}`, href: "/admin/mensagens", tag: m.readAt ? "lida" : "nova" })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, 8);
+
   return (
     <>
-      <PageHead title="Administração" />
-      <div className="wrap" style={{ paddingBottom: 96 }}>
-        <AdminTabs current="/admin" />
-        <div className="bento">
-          {tiles.map((t) => (
-            <Link key={t.label} href={t.href} className="tile kpi">
-              <strong>{t.n}</strong><span>{t.label}</span>
-            </Link>
-          ))}
-        </div>
-        <h2 style={{ marginTop: 56 }}>Aguardando aprovação</h2>
-        {pending.rows.length === 0 ? <p className="muted" style={{ marginTop: 12 }}>Nenhum cadastro pendente.</p> : (
-          <ul className="rows" style={{ marginTop: 16 }}>
-            {pending.rows.map((u) => <li key={u.id}><Link className="link" href={`/admin/membros/${u.id}`}>{u.name}</Link><span className="muted">{u.email}</span></li>)}
+      <header className="admin-head"><h1>Visão geral</h1><p className="muted">Atualizado em {time(new Date())}</p></header>
+      <div className="admin-kpis">
+        {groups.map((g) => (
+          <Link key={g.title} href={g.href} className="admin-card kpi-group">
+            <h2>{g.title} <span aria-hidden="true">›</span></h2>
+            <dl>{g.items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          </Link>
+        ))}
+      </div>
+      <div className="admin-split">
+        <section className="admin-card">
+          <h2>Ações rápidas</h2>
+          <ul className="admin-actions">
+            {actions.map((a) => <li key={a.title}><Link href={a.href} className={a.soon ? "soon" : undefined}><strong>{a.title}</strong><span>{a.detail}</span></Link></li>)}
           </ul>
-        )}
-        <p className="muted" style={{ marginTop: 32 }}>Total de cadastros: {stats.total} · suspensos: {stats.blocked}</p>
+        </section>
+        <section className="admin-card">
+          <h2>Atividade recente</h2>
+          {activity.length === 0 ? <p className="muted">Sem eventos ainda: cadastros e mensagens aparecem aqui.</p> : (
+            <ul className="admin-feed">
+              {activity.map((e) => <li key={`${e.href}${e.at.getTime()}${e.text}`}><Link href={e.href}>{e.text}</Link><span className="chip">{e.tag}</span><time>{time(e.at)}</time></li>)}
+            </ul>
+          )}
+        </section>
       </div>
     </>
   );

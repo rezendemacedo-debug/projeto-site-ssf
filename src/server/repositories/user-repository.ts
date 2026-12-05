@@ -56,6 +56,13 @@ export class UserRepository {
     return { pending: by.pending ?? 0, active: by.active ?? 0, blocked: by.blocked ?? 0, total: rows.reduce((a, r) => a + r.n, 0), recent: recent?.n ?? 0 };
   }
 
+  /** Cadastros pendentes desde uma data e o pendente mais antigo (fichas para aprovar). */
+  async pendingSummary(since: Date) {
+    const [today] = await this.db.select({ n: count() }).from(users).where(and(eq(users.status, "pending"), gte(users.createdAt, since)));
+    const [oldest] = await this.db.select({ createdAt: users.createdAt }).from(users).where(eq(users.status, "pending")).orderBy(users.createdAt).limit(1);
+    return { today: today?.n ?? 0, oldest: oldest?.createdAt ?? null };
+  }
+
   list() {
     return this.db.select(PUBLIC_COLUMNS).from(users).orderBy(desc(users.createdAt)).limit(500);
   }

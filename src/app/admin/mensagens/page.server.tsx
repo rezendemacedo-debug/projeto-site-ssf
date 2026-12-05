@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdminTabs } from "@/components/admin/admin-tabs";
-import { PageHead } from "@/components/ui/page-head";
 import { messageRepository } from "@/server/container";
 import { markMessageRead } from "@/server/http/actions";
 import { requireAdmin } from "@/server/http/session";
@@ -14,9 +12,8 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
   const messages = await messageRepository.list({ unreadOnly });
   return (
     <>
-      <PageHead title="Mensagens" />
-      <div className="wrap" style={{ paddingBottom: 96 }}>
-        <AdminTabs current="/admin/mensagens" />
+      <header className="admin-head"><h1>Mensagens</h1><p className="muted">Contato do site e pedidos dos membros</p></header>
+      <div className="admin-card">
         <p className="inline" style={{ marginBottom: 24 }}>
           <Link className={`btn small${unreadOnly ? " ghost" : ""}`} href="/admin/mensagens">Todas</Link>
           <Link className={`btn small${unreadOnly ? "" : " ghost"}`} href="/admin/mensagens?nao-lidas=1">Não lidas</Link>

@@ -59,4 +59,20 @@ describe("administração", () => {
     expect(await messages.countUnread()).toBe(1);
     expect(await messages.list({ unreadOnly: true })).toHaveLength(1);
   });
+
+  it("resume as fichas pendentes", async () => {
+    const summary = await users.pendingSummary(new Date(0));
+    expect(summary.today).toBe(2);
+    expect(summary.oldest).toBeInstanceOf(Date);
+    expect((await users.pendingSummary(new Date(Date.now() + 60_000))).today).toBe(0);
+  });
+
+  it("separa os pedidos de LGPD das outras mensagens", async () => {
+    await messages.create({ name: "Ana", email: "ana@example.com", subject: "Pedido de exclusão de conta (LGPD)", body: "Teste." });
+    await messages.create({ name: "Davi", email: "davi@example.com", subject: "Dúvida", body: "Teste." });
+    const lgpd = await messages.listLgpd();
+    expect(lgpd.map((m) => m.subject)).toEqual(["Pedido de exclusão de conta (LGPD)"]);
+    await messages.markRead(lgpd[0]!.id);
+    expect(await messages.listLgpd({ openOnly: true })).toHaveLength(0);
+  });
 });

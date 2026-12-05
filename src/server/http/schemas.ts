@@ -74,3 +74,11 @@ export const lessonQuerySchema = z.object({
 export function parseLessonParams(p: Record<string, string | string[] | undefined>) {
   return lessonQuerySchema.parse({ search: p.q, category: p.tema, kind: p.tipo, series: p.serie, sort: p.ordem, page: p.pagina });
 }
+
+/** Cadastro feito pela administração: entra ativo, sempre como membro (admin só o e-mail do Rav). */
+export const adminCreateMemberSchema = z.object({
+  name,
+  email,
+  password,
+  tier: z.enum(["", ...MEMBERSHIP_TIERS.map((t) => t.value)] as [string, ...string[]]).default(""),
+});

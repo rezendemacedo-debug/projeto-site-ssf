@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdminTabs } from "@/components/admin/admin-tabs";
-import { PageHead } from "@/components/ui/page-head";
+import { CreateMemberForm } from "@/components/admin/create-member-form";
 import { MEMBERSHIP_TIERS } from "@/domain/membership";
 import { userRepository } from "@/server/container";
-import { setMemberStatus } from "@/server/http/actions";
+import { createMember, setMemberStatus } from "@/server/http/actions";
 import { requireAdmin } from "@/server/http/session";
 
 export const metadata: Metadata = { title: "Membros · Administração", robots: { index: false } };
@@ -12,7 +11,7 @@ export const metadata: Metadata = { title: "Membros · Administração", robots:
 const PAGE = 50;
 const STATUS_LABEL = { pending: "Pendente", active: "Ativo", blocked: "Suspenso" } as const;
 const TIER = Object.fromEntries(MEMBERSHIP_TIERS.map((t) => [t.value, t.label]));
-type Search = { situacao?: string; busca?: string; pagina?: string; aviso?: string };
+type Search = { situacao?: string; busca?: string; pagina?: string; aviso?: string; cadastrar?: string };
 
 export default async function AdminMembers({ searchParams }: { searchParams: Promise<Search> }) {
   const admin = await requireAdmin();
@@ -25,9 +24,12 @@ export default async function AdminMembers({ searchParams }: { searchParams: Pro
   const link = (p: number) => `/admin/membros?${new URLSearchParams({ ...(status && { situacao: status }), ...(query && { busca: query }), pagina: String(p) })}`;
   return (
     <>
-      <PageHead title="Membros" />
-      <div className="wrap" style={{ paddingBottom: 96 }}>
-        <AdminTabs current="/admin/membros" />
+      <header className="admin-head"><h1>Membros</h1><p className="muted">{total} {total === 1 ? "cadastro" : "cadastros"}</p></header>
+      <details className="admin-card" id="cadastrar" open={sp.cadastrar === "1"}>
+        <summary><h2>Cadastrar membro</h2></summary>
+        <CreateMemberForm action={createMember} />
+      </details>
+      <div className="admin-card">
         {sp.aviso === "removido" && <p className="notice" role="status" style={{ marginBottom: 20 }}>Conta e dados apagados.</p>}
         <form className="inline filters" method="get" style={{ marginBottom: 24 }}>
           <label className="inline">Situação
@@ -39,7 +41,6 @@ export default async function AdminMembers({ searchParams }: { searchParams: Pro
           <label className="inline">Buscar <input name="busca" type="search" defaultValue={query} placeholder="Nome ou e-mail" /></label>
           <button className="btn small">Filtrar</button>
         </form>
-        <p className="muted">{total} {total === 1 ? "cadastro" : "cadastros"}</p>
         <div className="table-scroll" style={{ marginBlock: "16px 24px" }}>
           <table>
             <thead><tr><th>Nome</th><th>Local</th><th>Categoria</th><th>Situação</th><th>Ação</th></tr></thead>

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdminTabs } from "@/components/admin/admin-tabs";
-import { PageHead } from "@/components/ui/page-head";
 import { CITIES } from "@/domain/cities";
 import { JEWISH_STATUS, MEMBERSHIP_TIERS, SEXES } from "@/domain/membership";
 import { savedLessonRepository, userRepository } from "@/server/container";
@@ -43,10 +41,9 @@ export default async function AdminMember({ params, searchParams }: { params: Pr
   const editable = u.id !== admin.id && u.role !== "admin";
   return (
     <>
-      <PageHead title={[u.title, u.name].filter(Boolean).join(" ")}>{STATUS_LABEL[u.status]}{u.role === "admin" ? " · administrador" : ""}</PageHead>
-      <div className="wrap" style={{ paddingBottom: 96 }}>
-        <AdminTabs current="/admin/membros" />
-        <p style={{ marginBottom: 24 }}><Link className="link" href="/admin/membros">‹ Membros</Link></p>
+      <p><Link className="link" href="/admin/membros">‹ Membros</Link></p>
+      <header className="admin-head"><h1>{[u.title, u.name].filter(Boolean).join(" ")}</h1><p className="muted">{STATUS_LABEL[u.status]}{u.role === "admin" ? " · administrador" : ""}</p></header>
+      <div className="admin-card">
         {aviso && NOTICES[aviso] && <p className="notice" role="status" style={{ marginBottom: 24 }}>{NOTICES[aviso]}</p>}
         <dl className="rows">
           {fields.map(([k, v]) => <div key={k} className="row"><dt className="muted">{k}</dt><dd>{v}</dd></div>)}
