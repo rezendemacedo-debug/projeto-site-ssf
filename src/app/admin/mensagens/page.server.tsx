@@ -12,8 +12,8 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
   const messages = await messageRepository.list({ unreadOnly });
   return (
     <>
-      <header className="admin-head"><h1>Mensagens</h1><p className="muted">Contato do site e pedidos dos membros</p></header>
-      <div className="admin-card">
+      <header className="panel-head"><h1>Mensagens</h1><p className="muted">Contato do site e pedidos dos membros</p></header>
+      <div className="panel-card">
         <p className="inline" style={{ marginBottom: 24 }}>
           <Link className={`btn small${unreadOnly ? " ghost" : ""}`} href="/admin/mensagens">Todas</Link>
           <Link className={`btn small${unreadOnly ? "" : " ghost"}`} href="/admin/mensagens?nao-lidas=1">Não lidas</Link>

@@ -1,9 +1,6 @@
-import { isAdmin } from "@/domain/admin";
 import type { Metadata } from "next";
 import { SacredGate } from "@/components/forms/sacred-gate";
 import { MemberProfileForm } from "@/components/membership/member-profile-form";
-import { MemberTabs } from "@/components/membership/member-tabs";
-import { PageHead } from "@/components/ui/page-head";
 import { requireUser } from "@/server/http/session";
 
 export const metadata: Metadata = { title: "Meu perfil", robots: { index: false } };
@@ -15,13 +12,10 @@ export default async function MyProfile() {
   const initial = Object.fromEntries(FIELDS.map((f) => [f, String(user[f] ?? "")]));
   return (
     <>
-      <PageHead title="Meu perfil">{[user.title, user.name].filter(Boolean).join(" ")} · {user.email}</PageHead>
-      <div className="wrap" style={{ paddingBottom: 96 }}>
-        <MemberTabs current="/membros/perfil" admin={isAdmin(user)} />
-        <div className="narrow" style={{ paddingInline: 0 }}>
-          <p className="muted" style={{ marginBottom: 24 }}>Todos os campos são opcionais.</p>
-          <SacredGate><MemberProfileForm initial={initial} /></SacredGate>
-        </div>
+      <header className="panel-head"><h1>Meu perfil</h1><p className="muted">{[user.title, user.name].filter(Boolean).join(" ")} · {user.email}</p></header>
+      <div className="panel-card">
+        <p className="muted" style={{ marginBottom: 24 }}>Todos os campos são opcionais.</p>
+        <SacredGate><MemberProfileForm initial={initial} /></SacredGate>
       </div>
     </>
   );

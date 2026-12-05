@@ -30,6 +30,7 @@ Decisão de 05/12/2026: trazer para este site as funções que o Rodrigo fez (ss
 - [ ] Fase 5 — Estudo do dia publicado pela administração, com aviso opcional por e-mail
 - [x] Fase 6a — Administração: abas Visão geral (números), Membros (busca, filtro, páginas, perfil, aprovar/suspender, link de nova senha, apagar conta com confirmação) e Mensagens (não lidas)
 - [x] Fase 6b — Administração no modelo do painel do Rodrigo: menu lateral com as 14 seções; Visão (fichas, membros, mensagens, ações rápidas, atividade), Inscrições (fichas e LGPD) e Cadastrar membro
+- [x] Área de membros no modelo do Rodrigo: menu lateral; Hoje (parashá, velas e havdalá, zmanim da cidade do membro, Tehilim do dia, pergunta ao Rav, instalar app), Luach, Cursos, Transmissões, Minha conta, Meu perfil, Aulas salvas; Estudo do dia, Siddur e Biblioteca mostram o que falta
 - [ ] Fase 6c — Finanças, Estudo, Cursos, Biblioteca, Sidurim, Consultas, Encontros, Config e Site (hoje mostram o que falta; dependem das fases 3, 4, 5 e 7)
 - [ ] Fase 7 — Contribuições, extrato e recibos (PIX/Asaas): **só com confirmação da direção**
 - [ ] Sidur on-line: precisa de decisão sobre texto com licença e revisão rabínica

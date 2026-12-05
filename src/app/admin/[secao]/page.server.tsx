@@ -18,10 +18,10 @@ export default async function AdminUpcoming({ params }: Props) {
   if (!section) notFound();
   return (
     <>
-      <header className="admin-head"><h1>{section.label}</h1><p className="muted">{section.summary}</p></header>
-      <div className="admin-card">
+      <header className="panel-head"><h1>{section.label}</h1><p className="muted">{section.summary}</p></header>
+      <div className="panel-card">
         <span className="chip">Em construção</span>
-        <ul className="admin-plan">{section.plan?.map((p) => <li key={p}>{p}</li>)}</ul>
+        <ul className="panel-plan">{section.plan?.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
     </>
   );

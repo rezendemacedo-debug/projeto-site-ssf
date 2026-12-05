@@ -13,8 +13,8 @@ export default async function AdminSignups() {
   const [pending, lgpd] = await Promise.all([userRepository.search({ status: "pending", limit: 100 }), messageRepository.listLgpd()]);
   return (
     <>
-      <header className="admin-head"><h1>Inscrições</h1><p className="muted">Fichas de cadastro e pedidos do titular (LGPD)</p></header>
-      <section className="admin-card">
+      <header className="panel-head"><h1>Inscrições</h1><p className="muted">Fichas de cadastro e pedidos do titular (LGPD)</p></header>
+      <section className="panel-card">
         <h2>Fichas aguardando aprovação · {pending.total}</h2>
         {pending.rows.length === 0 ? <p className="muted">Nenhuma ficha pendente.</p> : (
           <div className="table-scroll"><table>
@@ -33,10 +33,10 @@ export default async function AdminSignups() {
           </table></div>
         )}
       </section>
-      <section className="admin-card">
+      <section className="panel-card">
         <h2>Pedidos LGPD · {lgpd.filter((m) => !m.readAt).length} em aberto</h2>
         {lgpd.length === 0 ? <p className="muted">Nenhum pedido.</p> : (
-          <ul className="admin-feed">{lgpd.map((m) => (
+          <ul className="panel-feed">{lgpd.map((m) => (
             <li key={m.id}><span>{m.name} · <a className="link" href={`mailto:${m.email}`}>{m.email}</a></span>
               {m.readAt ? <span className="chip">atendido</span> : <form action={markMessageRead}><input type="hidden" name="id" value={m.id} /><button className="btn ghost small">Marcar como atendido</button></form>}
               <time>{date(m.createdAt)}</time></li>))}

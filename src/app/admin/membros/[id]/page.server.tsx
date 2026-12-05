@@ -42,8 +42,8 @@ export default async function AdminMember({ params, searchParams }: { params: Pr
   return (
     <>
       <p><Link className="link" href="/admin/membros">‹ Membros</Link></p>
-      <header className="admin-head"><h1>{[u.title, u.name].filter(Boolean).join(" ")}</h1><p className="muted">{STATUS_LABEL[u.status]}{u.role === "admin" ? " · administrador" : ""}</p></header>
-      <div className="admin-card">
+      <header className="panel-head"><h1>{[u.title, u.name].filter(Boolean).join(" ")}</h1><p className="muted">{STATUS_LABEL[u.status]}{u.role === "admin" ? " · administrador" : ""}</p></header>
+      <div className="panel-card">
         {aviso && NOTICES[aviso] && <p className="notice" role="status" style={{ marginBottom: 24 }}>{NOTICES[aviso]}</p>}
         <dl className="rows">
           {fields.map(([k, v]) => <div key={k} className="row"><dt className="muted">{k}</dt><dd>{v}</dd></div>)}

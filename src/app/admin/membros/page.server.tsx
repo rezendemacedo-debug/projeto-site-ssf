@@ -24,12 +24,12 @@ export default async function AdminMembers({ searchParams }: { searchParams: Pro
   const link = (p: number) => `/admin/membros?${new URLSearchParams({ ...(status && { situacao: status }), ...(query && { busca: query }), pagina: String(p) })}`;
   return (
     <>
-      <header className="admin-head"><h1>Membros</h1><p className="muted">{total} {total === 1 ? "cadastro" : "cadastros"}</p></header>
-      <details className="admin-card" id="cadastrar" open={sp.cadastrar === "1"}>
+      <header className="panel-head"><h1>Membros</h1><p className="muted">{total} {total === 1 ? "cadastro" : "cadastros"}</p></header>
+      <details className="panel-card" id="cadastrar" open={sp.cadastrar === "1"}>
         <summary><h2>Cadastrar membro</h2></summary>
         <CreateMemberForm action={createMember} />
       </details>
-      <div className="admin-card">
+      <div className="panel-card">
         {sp.aviso === "removido" && <p className="notice" role="status" style={{ marginBottom: 20 }}>Conta e dados apagados.</p>}
         <form className="inline filters" method="get" style={{ marginBottom: 24 }}>
           <label className="inline">Situação

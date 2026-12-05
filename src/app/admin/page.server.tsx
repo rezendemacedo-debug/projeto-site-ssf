@@ -51,26 +51,26 @@ export default async function AdminOverview() {
 
   return (
     <>
-      <header className="admin-head"><h1>Visão geral</h1><p className="muted">Atualizado em {time(new Date())}</p></header>
-      <div className="admin-kpis">
+      <header className="panel-head"><h1>Visão geral</h1><p className="muted">Atualizado em {time(new Date())}</p></header>
+      <div className="panel-kpis">
         {groups.map((g) => (
-          <Link key={g.title} href={g.href} className="admin-card kpi-group">
+          <Link key={g.title} href={g.href} className="panel-card kpi-group">
             <h2>{g.title} <span aria-hidden="true">›</span></h2>
             <dl>{g.items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </Link>
         ))}
       </div>
-      <div className="admin-split">
-        <section className="admin-card">
+      <div className="panel-split">
+        <section className="panel-card">
           <h2>Ações rápidas</h2>
-          <ul className="admin-actions">
+          <ul className="panel-actions">
             {actions.map((a) => <li key={a.title}><Link href={a.href} className={a.soon ? "soon" : undefined}><strong>{a.title}</strong><span>{a.detail}</span></Link></li>)}
           </ul>
         </section>
-        <section className="admin-card">
+        <section className="panel-card">
           <h2>Atividade recente</h2>
           {activity.length === 0 ? <p className="muted">Sem eventos ainda: cadastros e mensagens aparecem aqui.</p> : (
-            <ul className="admin-feed">
+            <ul className="panel-feed">
               {activity.map((e) => <li key={`${e.href}${e.at.getTime()}${e.text}`}><Link href={e.href}>{e.text}</Link><span className="chip">{e.tag}</span><time>{time(e.at)}</time></li>)}
             </ul>
           )}

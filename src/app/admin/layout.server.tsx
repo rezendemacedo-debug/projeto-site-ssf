@@ -6,9 +6,9 @@ import { requireAdmin } from "@/server/http/session";
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
   return (
-    <div className="admin">
+    <div className="panel">
       <AdminNav logout={logout} />
-      <div className="admin-main">{children}</div>
+      <div className="panel-main">{children}</div>
     </div>
   );
 }
