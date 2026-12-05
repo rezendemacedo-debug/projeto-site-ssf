@@ -227,6 +227,76 @@ export const siteNotices = sqliteTable("site_notices", {
   createdAt: integer({ mode: "timestamp" }).notNull(),
 });
 
+/** Aulas dos cursos dentro do site (o catálogo fica em src/content/courses.ts). */
+export const courseLessons = sqliteTable(
+  "course_lessons",
+  {
+    id: text().primaryKey(),
+    courseSlug: text().notNull(),
+    title: text().notNull(),
+    position: integer().notNull().default(0),
+    /** Id do vídeo no YouTube (exibido pelo youtube-nocookie). */
+    youtubeId: text().notNull().default(""),
+    description: text().notNull().default(""),
+    /** PDF da aula, em files (ownerType "lesson"). */
+    fileId: text(),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("course_lessons_course").on(t.courseSlug, t.position)],
+);
+
+/** Acesso de um membro a um curso, liberado pela administração. */
+export const enrollments = sqliteTable(
+  "enrollments",
+  {
+    courseSlug: text().notNull(),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    grantedAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.courseSlug, t.userId] })],
+);
+
+/** Curso liberado para todos os membros ativos (cortesia). */
+export const courseSettings = sqliteTable("course_settings", {
+  courseSlug: text().primaryKey(),
+  openToAll: integer({ mode: "boolean" }).notNull().default(false),
+});
+
+/** Aulas concluídas pelo membro. */
+export const lessonProgress = sqliteTable(
+  "lesson_progress",
+  {
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text().notNull().references(() => courseLessons.id, { onDelete: "cascade" }),
+    doneAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
+);
+
+/**
+ * Tefilot do sidur online. Texto, transliteração e tradução são digitados pela administração;
+ * nada aparece para os membros sem a aprovação do Rav (status "published" com approvedAt).
+ */
+export const prayers = sqliteTable(
+  "prayers",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    hebrewTitle: text().notNull().default(""),
+    section: text().notNull(),
+    position: integer().notNull().default(0),
+    hebrewText: text().notNull().default(""),
+    transliteration: text().notNull().default(""),
+    translation: text().notNull().default(""),
+    source: text().notNull().default(""),
+    status: text({ enum: ["draft", "pending", "published"] }).notNull().default("draft"),
+    approvedAt: integer({ mode: "timestamp" }),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+    updatedAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("prayers_section").on(t.section, t.position)],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Message = typeof messages.$inferSelect;
@@ -241,3 +311,5 @@ export type EventRow = typeof events.$inferSelect;
 export type Rsvp = typeof rsvps.$inferSelect;
 export type Consultation = typeof consultations.$inferSelect;
 export type SiteNotice = typeof siteNotices.$inferSelect;
+export type CourseLesson = typeof courseLessons.$inferSelect;
+export type Prayer = typeof prayers.$inferSelect;

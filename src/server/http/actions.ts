@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { COURSES } from "@/content/courses";
+import { youtubeId } from "@/domain/youtube";
 import { redirect } from "next/navigation";
-import { accountService, authService, consultationRepository, eventRepository, noticeRepository, fileService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, studyLibrary, studyService, userRepository } from "../container";
+import { accountService, authService, consultationRepository, courseRepository, prayerRepository, eventRepository, noticeRepository, fileService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, studyLibrary, studyService, userRepository } from "../container";
 import { echo, type FormState, TOO_MANY, validate } from "./form";
-import { adminCreateMemberSchema, noticeSchema, consultationReplySchema, consultationSchema, eventSchema, libraryItemSchema, rsvpSchema, studySchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
+import { adminCreateMemberSchema, prayerSchema, grantSchema, lessonSchema, noticeSchema, consultationReplySchema, consultationSchema, eventSchema, libraryItemSchema, rsvpSchema, studySchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
 import { SACRED_PAUSED, sacredPause } from "./sacred";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
 
@@ -324,5 +326,115 @@ export async function deleteNotice(form: FormData) {
   await requireAdmin();
   await noticeRepository.delete(String(form.get("id")));
   revalidatePath("/admin/site");
+}
+
+/* ---------- Cursos ---------- */
+
+const knownCourse = (slug: string) => COURSES.some((c) => c.slug === slug);
+
+export async function addLesson(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(lessonSchema, form);
+  if (!data || !knownCourse(data.courseSlug)) return { errors: errors ?? {}, values: echo(form), message: data ? "Curso não encontrado." : undefined };
+  const video = data.video ? youtubeId(data.video) : "";
+  if (video === null) return { errors: { video: "Cole um link do YouTube (ou deixe em branco)." }, values: echo(form) };
+  const id = crypto.randomUUID();
+  let fileId: string | null = null;
+  const pdf = form.get("pdf");
+  if (pdf instanceof File && pdf.size > 0) {
+    const up = await fileService.upload(pdf, { ownerType: "lesson", ownerId: id }, ["pdf"]);
+    if (!up.ok) return { errors: { pdf: up.error }, values: echo(form) };
+    fileId = up.file.id;
+  }
+  await courseRepository.addLesson({ id, courseSlug: data.courseSlug, title: data.title, position: data.position, youtubeId: video, description: data.description, fileId, createdAt: new Date() });
+  revalidatePath(`/admin/cursos/${data.courseSlug}`);
+  revalidatePath(`/membros/cursos/${data.courseSlug}`);
+  return { ok: true, message: `Aula “${data.title}” publicada.` };
+}
+
+export async function deleteLesson(form: FormData) {
+  await requireAdmin();
+  const lesson = await courseRepository.lesson(String(form.get("id")));
+  if (!lesson) return;
+  await fileService.removeOwner("lesson", lesson.id);
+  await courseRepository.deleteLesson(lesson.id);
+  revalidatePath(`/admin/cursos/${lesson.courseSlug}`);
+  revalidatePath(`/membros/cursos/${lesson.courseSlug}`);
+}
+
+export async function grantCourse(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data } = validate(grantSchema, form);
+  if (!data || !knownCourse(data.courseSlug)) return { errors: { email: "Informe um e-mail válido." }, values: echo(form) };
+  const member = await userRepository.findByEmail(data.email);
+  if (!member) return { errors: { email: "Nenhum membro com esse e-mail." }, values: echo(form) };
+  await courseRepository.grant(data.courseSlug, member.id);
+  revalidatePath(`/admin/cursos/${data.courseSlug}`);
+  return { ok: true, message: `Acesso liberado para ${member.name}.` };
+}
+
+export async function revokeCourse(form: FormData) {
+  await requireAdmin();
+  const slug = String(form.get("courseSlug"));
+  await courseRepository.revoke(slug, String(form.get("userId")));
+  revalidatePath(`/admin/cursos/${slug}`);
+}
+
+export async function setCourseOpen(form: FormData) {
+  await requireAdmin();
+  const slug = String(form.get("courseSlug"));
+  if (knownCourse(slug)) await courseRepository.setOpenToAll(slug, form.get("open") === "1");
+  revalidatePath("/admin/cursos", "layout");
+  revalidatePath("/membros/cursos", "layout");
+}
+
+export async function completeLesson(form: FormData) {
+  const user = await requireUser();
+  const lesson = await courseRepository.lesson(String(form.get("id")));
+  if (!lesson || !(await courseRepository.accessibleSlugs(user.id)).has(lesson.courseSlug)) return;
+  await courseRepository.markDone(user.id, lesson.id);
+  const lessons = await courseRepository.lessons(lesson.courseSlug);
+  const next = lessons[lessons.findIndex((l) => l.id === lesson.id) + 1];
+  redirect(`/membros/cursos/${lesson.courseSlug}${next ? `?aula=${next.id}` : "?concluido=1"}`);
+}
+
+/* ---------- Sidur online ---------- */
+
+/**
+ * Salva a tefilá. "draft" guarda o rascunho; "pending" envia para a aprovação do Rav;
+ * "publish" é a aprovação do Rav (a administração é só o e-mail dele) e põe no sidur dos membros.
+ * Qualquer edição de uma tefilá publicada volta para a fila de aprovação.
+ */
+export async function savePrayer(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(prayerSchema, form);
+  if (!data) return { errors, values: echo(form), message: "Confira os campos marcados." };
+  const intent = String(form.get("intent"));
+  const status = intent === "publish" ? "published" : intent === "pending" ? "pending" : "draft";
+  if (status !== "draft" && !data.hebrewText) return { errors: { hebrewText: "O texto em hebraico é obrigatório para enviar ou aprovar." }, values: echo(form) };
+  const now = new Date();
+  const id = String(form.get("id") ?? "");
+  const approvedAt = status === "published" ? now : null;
+  if (id && (await prayerRepository.find(id))) await prayerRepository.update(id, { ...data, status, approvedAt, updatedAt: now });
+  else await prayerRepository.create({ ...data, id: crypto.randomUUID(), status, approvedAt, createdAt: now, updatedAt: now });
+  revalidatePath("/admin/sidurim", "layout");
+  revalidatePath("/membros/siddur");
+  redirect(`/admin/sidurim?aviso=${status}`);
+}
+
+export async function setPrayerStatus(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id"));
+  const publish = form.get("status") === "published";
+  await prayerRepository.update(id, { status: publish ? "published" : "draft", approvedAt: publish ? new Date() : null, updatedAt: new Date() });
+  revalidatePath("/admin/sidurim", "layout");
+  revalidatePath("/membros/siddur");
+}
+
+export async function deletePrayer(form: FormData) {
+  await requireAdmin();
+  await prayerRepository.delete(String(form.get("id")));
+  revalidatePath("/membros/siddur");
+  redirect("/admin/sidurim?aviso=removida");
 }
 

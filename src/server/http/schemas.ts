@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CITIES } from "@/domain/cities";
 import { CATEGORIES } from "@/domain/lesson";
+import { SIDDUR_SECTIONS } from "@/domain/siddur";
 import { JEWISH_STATUS, MEMBERSHIP_TIERS, SEXES, TITLES } from "@/domain/membership";
 
 const text = (max: number) => z.string().trim().max(max);
@@ -134,4 +135,27 @@ export const consultationReplySchema = z.object({
 export const noticeSchema = z.object({
   text: text(240).min(3, "Escreva o aviso."),
   link: text(300).default("").refine((v) => v === "" || v.startsWith("/") && !v.startsWith("//") || /^https:\/\//.test(v), "Use um endereço do site (começando com /) ou https://."),
+});
+
+/** Aula de curso: vídeo do YouTube (link ou id) e PDF opcional. */
+export const lessonSchema = z.object({
+  courseSlug: text(80).min(1),
+  title: text(160).min(2, "Informe o título da aula."),
+  position: z.coerce.number().int().min(0).max(1000).default(0),
+  video: text(300).default(""),
+  description: text(2000).default(""),
+});
+
+export const grantSchema = z.object({ courseSlug: text(80).min(1), email });
+
+/** Tefilá digitada pela administração (nada é traduzido ou gerado automaticamente). */
+export const prayerSchema = z.object({
+  name: text(160).min(2, "Informe o nome da reza."),
+  hebrewTitle: text(160).default(""),
+  section: z.enum(SIDDUR_SECTIONS.map((s) => s.value) as [string, ...string[]], { message: "Escolha a seção." }),
+  position: z.coerce.number().int().min(0).max(1000).default(0),
+  hebrewText: z.string().trim().max(50_000).default(""),
+  transliteration: z.string().trim().max(50_000).default(""),
+  translation: z.string().trim().max(50_000).default(""),
+  source: text(300).default(""),
 });

@@ -43,7 +43,7 @@ export default async function AdminOverview() {
     { href: "/admin/membros?cadastrar=1#cadastrar", title: "Cadastrar membro", detail: "conta já ativa, sem enviar mensagem" },
     { href: "/admin/mensagens?nao-lidas=1", title: "Ler mensagens", detail: "contato e pedidos de exclusão" },
     { href: "/admin/estudo/novo", title: "Publicar o estudo do dia", detail: "aparece na área de membros na hora" },
-    { href: "/admin/cursos", title: "Publicar nova aula", detail: "em construção", soon: true },
+    { href: "/admin/cursos", title: "Publicar nova aula", detail: "vídeo e PDF para a turma" },
     { href: "/admin/encontros", title: "Agendar encontro", detail: "presença confirmada pela administração" },
     { href: "/admin/consultas", title: "Responder consultas", detail: "pedidos de conversa com o Rav" },
   ];
@@ -68,7 +68,7 @@ export default async function AdminOverview() {
         <section className="panel-card">
           <h2>Ações rápidas</h2>
           <ul className="panel-actions">
-            {actions.map((a) => <li key={a.title}><Link href={a.href} className={a.soon ? "soon" : undefined}><strong>{a.title}</strong><span>{a.detail}</span></Link></li>)}
+            {actions.map((a) => <li key={a.title}><Link href={a.href}><strong>{a.title}</strong><span>{a.detail}</span></Link></li>)}
           </ul>
         </section>
         <section className="panel-card">

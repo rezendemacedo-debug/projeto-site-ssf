@@ -4,11 +4,13 @@ import { db } from "./db/driver";
 import { fileStore } from "./storage/driver";
 import { CatalogRepository } from "./repositories/catalog-repository";
 import { ConsultationRepository } from "./repositories/consultation-repository";
+import { CourseRepository } from "./repositories/course-repository";
 import { EmailCodeRepository } from "./repositories/email-code-repository";
 import { EventRepository } from "./repositories/event-repository";
 import { FileRepository } from "./repositories/file-repository";
 import { LibraryItemRepository } from "./repositories/library-item-repository";
 import { NoticeRepository } from "./repositories/notice-repository";
+import { PrayerRepository } from "./repositories/prayer-repository";
 import { LoginLinkRepository } from "./repositories/login-link-repository";
 import { MessageRepository } from "./repositories/message-repository";
 import { PasswordResetRepository } from "./repositories/password-reset-repository";
@@ -72,5 +74,7 @@ export const mailerStatus = {
   sender: process.env.MAIL_FROM ?? "",
   problem: process.env.MAIL_FROM ? senderProblem(process.env.MAIL_FROM) : null,
 };
+export const courseRepository = new CourseRepository(db);
+export const prayerRepository = new PrayerRepository(db);
 export const libraryService = new LibraryService(new SefariaClient(), new TranslationRepository());
 export { calendarService } from "./services/hebrew-calendar-service";

@@ -19,15 +19,9 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     plan: ["Total recebido, doações pontuais e recorrentes, matrículas e doadores.", "Lembretes cuidadosos de contribuição, com opção de pausar.", "Depende da decisão da direção sobre o meio de pagamento (fase 7). Os dados de doação não mudam sem a direção."],
   },
   { slug: "estudo", label: "Estudo", ready: true },
-  {
-    slug: "cursos", label: "Cursos", summary: "Catálogo, aulas e aulas ao vivo.",
-    plan: ["Cadastrar cursos e publicar aulas (vídeo, áudio e PDF) para os membros.", "Agendar aula ao vivo com lembretes; quiz e dúvidas dos alunos.", "Compra continua na Hotmart (fase 3)."],
-  },
+  { slug: "cursos", label: "Cursos", ready: true },
   { slug: "biblioteca", label: "Biblioteca", ready: true },
-  {
-    slug: "sidurim", label: "Sidurim online", summary: "Acervo de tefilot com aprovação do Rav.",
-    plan: ["Inserir tefilot (texto em hebraico ou páginas escaneadas) como rascunho.", "Nada aparece no sidur público sem a aprovação do Rav.", "Precisa de decisão sobre a fonte do texto e revisão rabínica."],
-  },
+  { slug: "sidurim", label: "Sidurim online", ready: true },
   { slug: "consultas", label: "Consultas", ready: true },
   { slug: "encontros", label: "Encontros", ready: true },
   { slug: "config", label: "Config", ready: true },

@@ -390,3 +390,17 @@ dl.rows dd { margin: 0; overflow-wrap: anywhere; }
 .study figcaption { font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
 .study audio, .panel-feed audio { width: 100%; max-width: 420px; }
 .site-notices { display: grid; gap: 10px; margin-top: 24px; }
+.progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--gold); }
+.course-room { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+.course-room .video { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
+.course-room .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lesson-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.lesson-list a[aria-current="page"] { font-weight: 700; color: var(--parochet); }
+@media (max-width: 900px) { .course-room { grid-template-columns: 1fr; } }
+.siddur-text { display: grid; gap: 18px; }
+.siddur-title { font-family: var(--scripture); font-size: 1.5rem; }
+.siddur-hebrew { font-family: var(--scripture); font-size: clamp(1.3rem, 2.4vw, 1.6rem); line-height: 2; white-space: pre-line; }
+.siddur-text .pre { white-space: pre-line; }
+.siddur-text h3, nav[aria-label="Tefilot"] h3 { font-size: 1rem; color: var(--parochet); margin: 10px 0 6px; }
+.hebrew-input { font-family: var(--scripture); font-size: 1.25rem; line-height: 1.8; }

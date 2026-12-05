@@ -12,10 +12,7 @@ export const MEMBER_SECTIONS: MemberSection[] = [
   { slug: "estudo", label: "Estudo do dia", ready: true },
   { slug: "luach", label: "Luach", ready: true },
   { slug: "cursos", label: "Cursos", ready: true },
-  {
-    slug: "siddur", label: "Siddur", summary: "Tefilot com hebraico, transliteração e áudio.",
-    plan: ["Só textos aprovados pelo Rav, com revisão rabínica marcada.", "Depende da decisão sobre a fonte do texto do sidur."],
-  },
+  { slug: "siddur", label: "Siddur", ready: true },
   { slug: "transmissoes", label: "Transmissões", ready: true },
   { slug: "encontros", label: "Encontros", ready: true },
   { slug: "consulta", label: "Falar com o Rav", ready: true },
