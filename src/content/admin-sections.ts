@@ -18,10 +18,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     slug: "financas", label: "Finanças", summary: "Doações, matrículas e doadores recorrentes.",
     plan: ["Total recebido, doações pontuais e recorrentes, matrículas e doadores.", "Lembretes cuidadosos de contribuição, com opção de pausar.", "Depende da decisão da direção sobre o meio de pagamento (fase 7). Os dados de doação não mudam sem a direção."],
   },
-  {
-    slug: "estudo", label: "Estudo", summary: "Estudo do dia publicado na área de membros.",
-    plan: ["Publicar o estudo do dia: leitura, aliyot e as seções Peshat, Remez, Derash e Sod, com áudios.", "Ver quem leu e ouviu nos últimos 7 dias.", "O texto é sempre o que o Rav escreveu; nada é gerado automaticamente (fase 5)."],
-  },
+  { slug: "estudo", label: "Estudo", ready: true },
   {
     slug: "cursos", label: "Cursos", summary: "Catálogo, aulas e aulas ao vivo.",
     plan: ["Cadastrar cursos e publicar aulas (vídeo, áudio e PDF) para os membros.", "Agendar aula ao vivo com lembretes; quiz e dúvidas dos alunos.", "Compra continua na Hotmart (fase 3)."],

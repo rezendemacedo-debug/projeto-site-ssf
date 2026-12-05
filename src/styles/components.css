@@ -377,3 +377,15 @@ dl.rows dd { margin: 0; overflow-wrap: anywhere; }
 .panel-times dt { font-size: 0.85rem; color: var(--muted); }
 .panel-times dd { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--parochet); font-variant-numeric: tabular-nums; }
 .panel-head h1 [lang="he"] { font-family: var(--scripture); font-size: 0.8em; margin-inline-start: 8px; }
+.panel-card.step { display: grid; gap: 16px; margin: 0; }
+.panel-card.step legend { float: left; width: 100%; font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+.panel-card.step legend span { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 8px; border-radius: 50%; background: var(--parochet); color: #fff; font-size: 0.9rem; }
+.panel-card.step textarea { min-height: 120px; }
+.study { display: grid; gap: 22px; }
+.study h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--parochet); }
+.study p { white-space: pre-line; }
+.study p + p { margin-top: 10px; }
+.study-readings { white-space: pre-line; padding: 12px 16px; border-left: 3px solid var(--gold); background: var(--parchment); }
+.study figure { margin: 0 0 12px; }
+.study figcaption { font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+.study audio, .panel-feed audio { width: 100%; max-width: 420px; }

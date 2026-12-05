@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { accountService, authService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
+import { accountService, authService, fileService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, studyService, userRepository } from "../container";
 import { echo, type FormState, TOO_MANY, validate } from "./form";
-import { adminCreateMemberSchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
+import { adminCreateMemberSchema, studySchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
 import { SACRED_PAUSED, sacredPause } from "./sacred";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
 
@@ -171,3 +171,39 @@ export async function markMessageRead(form: FormData) {
   await messageRepository.markRead(String(form.get("id")));
   revalidatePath("/admin", "layout");
 }
+
+/* ---------- Estudo do dia (administração) ---------- */
+
+/** Salva o estudo como rascunho ou publica na área de membros, com os áudios enviados. */
+export async function saveStudy(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(studySchema, form);
+  if (!data) return { errors, values: echo(form), message: "Confira os campos marcados." };
+  const id = String(form.get("id") ?? "") || undefined;
+  const publish = form.get("intent") === "publish";
+  const audios = form.getAll("audios").filter((f): f is File => f instanceof File);
+  const result = await studyService.save(data, { id, publish, audios });
+  if (!result.ok) return { message: result.error };
+  revalidatePath("/admin/estudo", "layout");
+  revalidatePath("/membros/estudo");
+  const aviso = result.errors.length ? `recusados-${result.errors.length}` : publish ? "publicado" : "salvo";
+  redirect(`/admin/estudo/${result.id}?aviso=${aviso}`);
+}
+
+export async function deleteStudyAudio(form: FormData) {
+  await requireAdmin();
+  const studyId = String(form.get("studyId"));
+  const file = await fileService.read(String(form.get("id")));
+  if (file && file.meta.ownerType === "study" && file.meta.ownerId === studyId) await fileService.remove(file.meta.id);
+  redirect(`/admin/estudo/${encodeURIComponent(studyId)}?aviso=audio-removido`);
+}
+
+export async function deleteStudy(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id"));
+  if (form.get("confirm") !== "on") redirect(`/admin/estudo/${encodeURIComponent(id)}?aviso=confirmar`);
+  await studyService.delete(id);
+  revalidatePath("/membros/estudo");
+  redirect("/admin/estudo?aviso=removido");
+}
+

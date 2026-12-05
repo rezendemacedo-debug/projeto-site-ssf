@@ -13,3 +13,4 @@ out/
 .wrangler/
 .dev.vars*
 .credenciais-teste.txt
+.data/

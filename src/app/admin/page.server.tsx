@@ -39,7 +39,7 @@ export default async function AdminOverview() {
     { href: "/admin/inscricoes", title: "Aprovar fichas", detail: "cadastros novos para revisar" },
     { href: "/admin/membros?cadastrar=1#cadastrar", title: "Cadastrar membro", detail: "conta já ativa, sem enviar mensagem" },
     { href: "/admin/mensagens?nao-lidas=1", title: "Ler mensagens", detail: "contato e pedidos de exclusão" },
-    { href: "/admin/estudo", title: "Publicar o estudo do dia", detail: "em construção", soon: true },
+    { href: "/admin/estudo/novo", title: "Publicar o estudo do dia", detail: "aparece na área de membros na hora" },
     { href: "/admin/cursos", title: "Publicar nova aula", detail: "em construção", soon: true },
     { href: "/admin/encontros", title: "Agendar encontro", detail: "em construção", soon: true },
   ];

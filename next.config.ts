@@ -18,6 +18,7 @@ const serverConfig: NextConfig = {
   output: "standalone",
   pageExtensions: ["server.tsx", "server.ts", "tsx", "ts"],
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "26mb" } },
   serverExternalPackages: ["@libsql/client"],
   images: { remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }] },
   headers: async () => [
@@ -38,7 +39,14 @@ const serverConfig: NextConfig = {
 const cloudflareConfig: NextConfig = {
   ...serverConfig,
   images: { ...serverConfig.images, unoptimized: true },
-  turbopack: { resolveAlias: { "@/server/db/driver": "./src/server/db/driver.cloudflare.ts", "./db/driver": "./src/server/db/driver.cloudflare.ts" } },
+  turbopack: {
+    resolveAlias: {
+      "@/server/db/driver": "./src/server/db/driver.cloudflare.ts",
+      "./db/driver": "./src/server/db/driver.cloudflare.ts",
+      "@/server/storage/driver": "./src/server/storage/driver.cloudflare.ts",
+      "./storage/driver": "./src/server/storage/driver.cloudflare.ts",
+    },
+  },
 };
 
 export default process.env.NEXT_PUBLIC_STATIC === "1" ? pagesConfig : process.env.CLOUDFLARE === "1" ? cloudflareConfig : serverConfig;

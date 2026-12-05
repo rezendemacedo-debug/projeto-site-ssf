@@ -9,10 +9,7 @@ export interface MemberSection {
 
 export const MEMBER_SECTIONS: MemberSection[] = [
   { slug: "", label: "Hoje", ready: true },
-  {
-    slug: "estudo", label: "Estudo do dia", summary: "Publicado pelo Rav, com áudios.",
-    plan: ["Toda manhã, o estudo do dia escrito pelo Rav, com os áudios.", "Aparece aqui assim que o Rav publicar; nada é gerado automaticamente."],
-  },
+  { slug: "estudo", label: "Estudo do dia", ready: true },
   { slug: "luach", label: "Luach", ready: true },
   { slug: "cursos", label: "Cursos", ready: true },
   {

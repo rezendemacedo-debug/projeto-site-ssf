@@ -82,3 +82,21 @@ export const adminCreateMemberSchema = z.object({
   password,
   tier: z.enum(["", ...MEMBERSHIP_TIERS.map((t) => t.value)] as [string, ...string[]]).default(""),
 });
+
+const longText = (max = 20_000) => z.string().trim().max(max, "Texto longo demais.").default("");
+
+/** Estudo do dia, escrito pelo Rav. */
+export const studySchema = z.object({
+  title: text(160).min(2, "Informe o título."),
+  slug: text(80).default(""),
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe o dia do estudo."),
+  reference: text(200).default(""),
+  author: text(120).default(""),
+  readings: longText(2000),
+  summary: longText(),
+  peshat: longText(),
+  remez: longText(),
+  derash: longText(),
+  sod: longText(),
+  meditation: longText(),
+});

@@ -108,6 +108,59 @@ export const rateLimits = sqliteTable("rate_limits", {
   resetAt: integer({ mode: "timestamp" }).notNull(),
 });
 
+/** Estudo do dia escrito pelo Rav. Nada é gerado automaticamente: o texto é sempre o que ele publicou. */
+export const studies = sqliteTable(
+  "studies",
+  {
+    id: text().primaryKey(),
+    slug: text().notNull().unique(),
+    title: text().notNull(),
+    /** Dia do estudo, AAAA-MM-DD. */
+    day: text().notNull(),
+    reference: text().notNull().default(""),
+    author: text().notNull().default(""),
+    readings: text().notNull().default(""),
+    summary: text().notNull().default(""),
+    peshat: text().notNull().default(""),
+    remez: text().notNull().default(""),
+    derash: text().notNull().default(""),
+    sod: text().notNull().default(""),
+    meditation: text().notNull().default(""),
+    status: text({ enum: ["draft", "published"] }).notNull().default("draft"),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+    updatedAt: integer({ mode: "timestamp" }).notNull(),
+    publishedAt: integer({ mode: "timestamp" }),
+  },
+  (t) => [index("studies_day").on(t.day)],
+);
+
+/** Quem abriu cada estudo (área de membros). Uma linha por membro e estudo. */
+export const studyViews = sqliteTable(
+  "study_views",
+  {
+    studyId: text().notNull().references(() => studies.id, { onDelete: "cascade" }),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    count: integer().notNull().default(1),
+    lastAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.studyId, t.userId] }), index("study_views_last").on(t.lastAt)],
+);
+
+/** Arquivos enviados pela administração (áudios, PDFs). O conteúdo fica no armazenamento de arquivos. */
+export const files = sqliteTable(
+  "files",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    mime: text().notNull(),
+    size: integer().notNull(),
+    ownerType: text({ enum: ["study", "library", "lesson"] }).notNull(),
+    ownerId: text().notNull(),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("files_owner").on(t.ownerType, t.ownerId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Message = typeof messages.$inferSelect;
@@ -115,3 +168,5 @@ export type EmailCode = typeof emailCodes.$inferSelect;
 export type PasswordReset = typeof passwordResets.$inferSelect;
 export type LoginLink = typeof loginLinks.$inferSelect;
 export type SavedKind = (typeof savedLessons.$inferSelect)["kind"];
+export type Study = typeof studies.$inferSelect;
+export type StoredFile = typeof files.$inferSelect;
