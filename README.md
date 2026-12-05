@@ -4,6 +4,8 @@
 
 **https://rezendemacedo-debug.github.io/projeto-site-ssf/**
 
+Site completo, com área de membros e administração (Cloudflare): **https://sinagoga-sem-fronteiras.sinagoga-sem-fronteiras.workers.dev**
+
 Plataforma de estudo judaico da Sinagoga Sem Fronteiras, em português: cursos e aulas do Rabino Ventura, Porção Semanal da Torá, calendário judaico com horários por cidade, Tanach em hebraico, alfabetização e Kotel ao vivo.
 
 | Ver no site | |
@@ -88,6 +90,8 @@ tests             testes (Vitest)
 
 ## Publicação
 
-`npm run build:pages` gera em `out/` a versão estática, sem login, formulários nem API. Arquivos `*.static.tsx` valem só nela e `*.server.tsx` só na versão com servidor; o resto é comum. O workflow `pages.yml` publica a cada push na `main` e a cada 6 horas.
+`npm run build:pages` gera em `out/` a versão estática, sem login, formulários nem API. Arquivos `*.static.tsx` valem só nela e `*.server.tsx` só na versão com servidor; o resto é comum. O workflow `pages.yml` publica a cada push na `main` e a cada 6 horas, só no repositório público `projeto-site-ssf`.
+
+O site completo roda no Cloudflare Workers + D1 (`npm run cf:deploy`). No repositório privado `new-project-ssf`, o workflow `cloudflare.yml` publica a cada push na `main`, com os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 
 A área de membros exige servidor Node. Use o `Dockerfile` com um volume em `/data`, ou Vercel com banco Turso (`DATABASE_URL` e `DATABASE_AUTH_TOKEN`). Defina `SITE_URL`. O servidor deve ficar atrás de um proxy que sobrescreva `X-Forwarded-For`, usado no limite de tentativas.
