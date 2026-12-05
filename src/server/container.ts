@@ -1,6 +1,6 @@
 import "server-only";
 import { senderProblem } from "@/domain/mail-sender";
-import { db } from "./db/client";
+import { db } from "./db/driver";
 import { CatalogRepository } from "./repositories/catalog-repository";
 import { EmailCodeRepository } from "./repositories/email-code-repository";
 import { LoginLinkRepository } from "./repositories/login-link-repository";

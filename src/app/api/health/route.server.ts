@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "@/server/db/client";
+import { db } from "@/server/db/driver";
 
 export const dynamic = "force-dynamic";
 

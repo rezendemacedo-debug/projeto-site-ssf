@@ -1,4 +1,4 @@
-import { db } from "../src/server/db/client";
+import { db } from "../src/server/db/driver";
 import { SessionRepository } from "../src/server/repositories/session-repository";
 import { UserRepository } from "../src/server/repositories/user-repository";
 import { AuthService } from "../src/server/services/auth-service";

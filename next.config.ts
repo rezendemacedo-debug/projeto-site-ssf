@@ -18,7 +18,6 @@ const serverConfig: NextConfig = {
   output: "standalone",
   pageExtensions: ["server.tsx", "server.ts", "tsx", "ts"],
   poweredByHeader: false,
-  outputFileTracingIncludes: { "/biblioteca/**": ["./data/translations/**"] },
   serverExternalPackages: ["@libsql/client"],
   images: { remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }] },
   headers: async () => [
@@ -35,4 +34,11 @@ const serverConfig: NextConfig = {
   ],
 };
 
-export default process.env.NEXT_PUBLIC_STATIC === "1" ? pagesConfig : serverConfig;
+/** Cloudflare Workers: banco D1 e imagens servidas sem otimização (não há servidor de imagens). */
+const cloudflareConfig: NextConfig = {
+  ...serverConfig,
+  images: { ...serverConfig.images, unoptimized: true },
+  turbopack: { resolveAlias: { "@/server/db/driver": "./src/server/db/driver.cloudflare.ts", "./db/driver": "./src/server/db/driver.cloudflare.ts" } },
+};
+
+export default process.env.NEXT_PUBLIC_STATIC === "1" ? pagesConfig : process.env.CLOUDFLARE === "1" ? cloudflareConfig : serverConfig;

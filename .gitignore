@@ -9,3 +9,6 @@ next-env.d.ts
 *.db-*
 .DS_Store
 out/
+.open-next/
+.wrangler/
+.dev.vars*

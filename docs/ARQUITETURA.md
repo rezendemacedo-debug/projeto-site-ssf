@@ -64,3 +64,10 @@ A versão estática (`NEXT_PUBLIC_STATIC=1`) não tem login, formulários nem AP
 - `Map.groupBy` falha em aparelhos antigos; no navegador use `domain/group-by.ts`.
 - Datas do Hebcal são civis: formate sem `timeZone`; horários, sempre com o `tz` da cidade.
 - Os arquivos CSS são globais; confira as outras páginas ao mudar uma classe comum.
+
+## Cloudflare Workers
+
+- `npm run cf:build` gera o Worker (`@opennextjs/cloudflare`); `npm run cf:deploy` aplica as migrações no D1 e publica. O build recusa rodar com `.env` na pasta, porque o adaptador embutiria os valores no Worker (`scripts/cf-guard.ts`).
+- Banco: `src/server/db/driver.ts` (libSQL, Mac e testes) e `driver.cloudflare.ts` (D1, binding `DB`), trocados por `turbopack.resolveAlias` quando `CLOUDFLARE=1`.
+- Configuração em `wrangler.jsonc` (`vars`: `SITE_URL`, `ADMIN_EMAIL`); segredos (`RESEND_API_KEY`, `MAIL_FROM`) com `wrangler secret put`. Páginas prontas no KV (`open-next.config.ts`).
+- Administrador no D1: `ADMIN_NAME=… ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run cf:admin -- --remote` (o hash é feito no Mac).

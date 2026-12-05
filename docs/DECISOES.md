@@ -32,7 +32,8 @@ Registro do que foi decidido até 25/11/2026 e por quê. Ao mudar uma decisão, 
 | Loja | Página `/loja` com "Livros do Rav". Só a Davar Artigos Judaicos (loja do filho do Rav, que vende todas as obras dele), com a logo dela; outras lojas e editoras não aparecem. Sem copiar preços; links suspensos em Shabat e Yom Tov | Pedido do usuário em 29/11/2026 |
 | Funções de membros | Refazer neste código, por fases, as funções do sistema do Rodrigo (login, área de membros, cursos, agenda, administração); pagamentos só com a direção | Decisão do usuário em 05/12/2026: um só código, com testes e as regras do projeto |
 | E-mail | Remetente só de domínio próprio da SSF, com SPF, DKIM e DMARC; e-mail gratuito é recusado em produção | No sistema do Rodrigo a recuperação de senha caía no spam (domínio sem SPF e com DMARC em quarentena) |
-| Hospedagem | GitHub Pages para o site público | Simples e gratuito |
+| Hospedagem | GitHub Pages para o site público; site completo (login, membros, administração) no Cloudflare Workers + D1, plano Workers Paid, começando em workers.dev | Decisão do usuário em 05/12/2026; o cálculo de senha não cabe nos 10 ms do plano grátis |
+| Administrador | Somente o e-mail do Rav (ADMIN_EMAIL); com ele entra como membro e administrador | Decisão do usuário em 05/12/2026 |
 | Aplicativo | Site instalável (PWA) | Um só código para Android, iOS e tablets |
 
 ## Etapas

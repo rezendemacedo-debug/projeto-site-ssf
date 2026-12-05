@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Site completo (login, membros, administração) no Cloudflare Workers.
+  "name": "sinagoga-sem-fronteiras",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "limits": { "cpu_ms": 1000 },
+  // ADMIN_EMAIL: único e-mail com acesso à administração (o do Rav).
+  "vars": { "NODE_ENV": "production", "ADMIN_EMAIL": "PREENCHER", "SITE_URL": "PREENCHER" },
+  // Os ids abaixo vêm da conta (npm run cf:setup); não são segredos.
+  "d1_databases": [{ "binding": "DB", "database_name": "ssf", "database_id": "PREENCHER", "migrations_dir": "drizzle" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "PREENCHER" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sinagoga-sem-fronteiras" }]
+}

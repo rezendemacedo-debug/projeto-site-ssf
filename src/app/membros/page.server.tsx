@@ -1,3 +1,4 @@
+import { isAdmin } from "@/domain/admin";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LessonGrid } from "@/components/lessons/lesson-card";
@@ -19,7 +20,7 @@ export default async function Members() {
     <>
       <PageHead title={`Shalom, ${user.givenName || user.name.split(" ")[0]}`}>Seu estudo na Sinagoga Sem Fronteiras.</PageHead>
       <div className="wrap" style={{ paddingBottom: 96 }}>
-        <MemberTabs current="/membros" admin={user.role === "admin"} />
+        <MemberTabs current="/membros" admin={isAdmin(user)} />
         <div className="actions" style={{ marginTop: 0 }}>
           <Link className="btn" href="/aulas">Explorar aulas</Link>
           <Link className="btn ghost" href="/parasha">Porção da semana</Link>

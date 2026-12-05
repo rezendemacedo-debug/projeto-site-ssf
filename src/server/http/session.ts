@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/domain/admin";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -44,7 +45,7 @@ export async function requireUser() {
 
 export async function requireAdmin() {
   const user = await requireUser();
-  if (user.role !== "admin") redirect("/membros");
+  if (!isAdmin(user)) redirect("/membros");
   return user;
 }
 
@@ -55,5 +56,8 @@ export async function requireAdmin() {
  */
 export async function clientIp() {
   const h = await headers();
+  // No Cloudflare o IP real vem em cf-connecting-ip, que o visitante não consegue forjar.
+  const cf = h.get("cf-connecting-ip");
+  if (cf) return cf;
   return h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || h.get("x-real-ip") || "local";
 }

@@ -1,6 +1,4 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
 
 const schema = z.object({
@@ -14,14 +12,16 @@ const schema = z.object({
 
 export interface Translation { verses: string[]; translator: string; license: string; approvedBy: string }
 
-/** Traduções em português, em data/translations/<livro>.json. */
+/**
+ * Traduções em português, em data/translations/<livro>.json. Vão dentro do pacote do site
+ * (import), sem ler o disco: o Cloudflare Workers não tem sistema de arquivos.
+ */
 export class TranslationRepository {
-  constructor(private readonly dir = path.join(process.cwd(), "data", "translations")) {}
-
   async find(slug: string, chapter: number): Promise<Translation | null> {
-    const raw = await readFile(path.join(this.dir, `${slug}.json`), "utf8").catch(() => null);
+    if (!/^[a-z0-9-]+$/.test(slug)) return null;
+    const raw: unknown = await import(`../../../data/translations/${slug}.json`).then((m) => m.default, () => null);
     if (!raw) return null;
-    const { chapters, ...credits } = schema.parse(JSON.parse(raw));
+    const { chapters, ...credits } = schema.parse(raw);
     const verses = chapters[chapter];
     return verses ? { ...credits, verses } : null;
   }

@@ -10,7 +10,7 @@ const config = [
       "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true, argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
   },
-  { ignores: [".next/**", "out/**", "node_modules/**", "drizzle/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "out/**", ".open-next/**", ".wrangler/**", "cloudflare-env.d.ts", "node_modules/**", "drizzle/**", "next-env.d.ts"] },
 ];
 
 export default config;

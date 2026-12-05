@@ -1,7 +1,7 @@
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { beforeEach, describe, expect, it } from "vitest";
 import { findCity } from "@/domain/cities";
-import { createDatabase, type Database } from "@/server/db/client";
+import { createDatabase } from "@/server/db/client";
 import { parseFeed } from "@/server/repositories/catalog-repository";
 import { SessionRepository } from "@/server/repositories/session-repository";
 import { UserRepository } from "@/server/repositories/user-repository";
@@ -12,7 +12,7 @@ import { LessonService } from "@/server/services/lesson-service";
 import { PasswordHasher } from "@/server/services/password-hasher";
 import { RateLimiter } from "@/server/services/rate-limiter";
 
-let db: Database;
+let db: ReturnType<typeof createDatabase>;
 beforeEach(async () => {
   db = createDatabase("file::memory:");
   await migrate(db, { migrationsFolder: "./drizzle" });

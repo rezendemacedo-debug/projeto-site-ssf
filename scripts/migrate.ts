@@ -1,5 +1,5 @@
 import { migrate } from "drizzle-orm/libsql/migrator";
-import { db } from "../src/server/db/client";
+import { db } from "../src/server/db/driver";
 
 await migrate(db, { migrationsFolder: "./drizzle" });
 console.log("Banco atualizado.");

@@ -1,3 +1,4 @@
+import { isAdmin } from "@/domain/admin";
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/forms/action-form";
 import { SacredGate } from "@/components/forms/sacred-gate";
@@ -15,7 +16,7 @@ export default async function MyAccount() {
     <>
       <PageHead title="Minha conta">{user.email}</PageHead>
       <div className="wrap" style={{ paddingBottom: 96 }}>
-        <MemberTabs current="/membros/conta" admin={user.role === "admin"} />
+        <MemberTabs current="/membros/conta" admin={isAdmin(user)} />
         <div className="narrow stack" style={{ paddingInline: 0 }}>
           <h2>Trocar a senha</h2>
           <ActionForm action={changeMyPassword} submit="Trocar a senha" fields={[
