@@ -12,3 +12,4 @@ out/
 .open-next/
 .wrangler/
 .dev.vars*
+.credenciais-teste.txt

@@ -11,7 +11,7 @@
   "observability": { "enabled": true },
   "limits": { "cpu_ms": 1000 },
   // ADMIN_EMAIL: único e-mail com acesso à administração (o do Rav).
-  "vars": { "NODE_ENV": "production", "ADMIN_EMAIL": "PREENCHER", "SITE_URL": "PREENCHER" },
+  "vars": { "NODE_ENV": "production", "ADMIN_EMAIL": "rabino.teste@example.com", "SITE_URL": "PREENCHER" },
   // Os ids abaixo vêm da conta (npm run cf:setup); não são segredos.
   "d1_databases": [{ "binding": "DB", "database_name": "ssf", "database_id": "PREENCHER", "migrations_dir": "drizzle" }],
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "PREENCHER" }],
