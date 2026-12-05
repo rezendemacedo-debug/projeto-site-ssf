@@ -39,10 +39,14 @@ export class AuthService {
     const valid = await this.hasher.verify(password, user?.passwordHash ?? (await this.dummyHash));
     if (!user || !valid) return { ok: false, reason: "invalid" };
     if (user.status !== "active") return { ok: false, reason: user.status };
+    return this.startSession(user.id);
+  }
 
+  /** Abre sessão para um membro já identificado (senha ou link de acesso). */
+  async startSession(userId: string): Promise<LoginResult> {
     const token = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
-    await this.sessions.create(digest(token), user.id, expiresAt);
+    await this.sessions.create(digest(token), userId, expiresAt);
     return { ok: true, token, expiresAt };
   }
 

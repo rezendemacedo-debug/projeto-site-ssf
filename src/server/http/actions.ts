@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authService, lessonService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
+import { authService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, userRepository } from "../container";
 import { type FormState, TOO_MANY, validate } from "./form";
 import { contactSchema, forgotSchema, loginSchema, resetSchema } from "./schemas";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
@@ -54,6 +54,27 @@ export async function resetPassword(token: string, _: FormState, form: FormData)
   if (result === "expired") return { message: "Este link venceu. Peça um novo em \"Esqueci a senha\"." };
   if (result === "invalid") return { message: "Este link não vale mais. Peça um novo em \"Esqueci a senha\"." };
   return { ok: true, message: "Senha trocada. Entre com a nova senha." };
+}
+
+export async function requestLoginLink(_: FormState, form: FormData): Promise<FormState> {
+  const { data, errors } = validate(forgotSchema, form);
+  if (!data) return { errors };
+  const ipOk = await rateLimiter.allow(`link-ip:${await clientIp()}`, 10, 3600);
+  const emailOk = await rateLimiter.allow(`link:${data.email}`, 5, 3600);
+  if (!ipOk || !emailOk) return TOO_MANY;
+  await loginLinkService.request(data.email);
+  return { ok: true, message: "Se este e-mail for de um membro aprovado, enviamos o link de acesso. Ele vale por 15 minutos." };
+}
+
+/** O token vem ligado à ação pela página (`bind`). */
+export async function enterWithLink(token: string, _: FormState): Promise<FormState> {
+  if (!(await rateLimiter.allow(`link-use:${await clientIp()}`, 20, 3600))) return TOO_MANY;
+  const { status, userId } = await loginLinkService.consume(token);
+  if (status !== "ok" || !userId) return { message: status === "expired" ? "Este link venceu. Peça um novo na página Entrar." : "Este link não vale mais. Peça um novo na página Entrar." };
+  const session = await authService.startSession(userId);
+  if (!session.ok) return { message: "Não foi possível entrar." };
+  await setSessionCookie(session.token, session.expiresAt);
+  redirect("/membros");
 }
 
 export async function logout() {

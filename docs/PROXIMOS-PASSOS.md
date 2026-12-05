@@ -22,7 +22,7 @@ Escolha um item, abra uma issue dizendo que vai trabalhar nele e siga o [guia](.
 Decisão de 05/12/2026: trazer para este site as funções que o Rodrigo fez (ssf.limkor.com.br), uma fase por vez, com testes. Só funcionam na versão com servidor.
 
 - [x] Fase 1 — Entrada: esqueci a senha por link de uso único; remetente de e-mail com domínio próprio (`npm run email:check`)
-- [ ] Fase 1b — Entrada por link mágico no e-mail (sem senha)
+- [x] Fase 1b — Link de acesso por e-mail, para entrar sem senha (05/12/2026)
 - [ ] Fase 2 — Área do membro: resumo, perfil editável, aulas salvas, sequência de estudo
 - [ ] Fase 3 — Cursos de membros: aulas liberadas por curso, progresso, quiz e dúvidas ao professor
 - [ ] Fase 4 — Agenda de encontros com confirmação de presença e lembrete por e-mail; pedido de conversa com o Rav

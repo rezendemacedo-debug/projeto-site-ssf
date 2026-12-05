@@ -68,6 +68,19 @@ export const passwordResets = sqliteTable(
   (t) => [index("password_resets_user").on(t.userId)],
 );
 
+/** Link de acesso por e-mail (entrar sem senha). O token só existe no link; o banco guarda o hash. */
+export const loginLinks = sqliteTable(
+  "login_links",
+  {
+    tokenHash: text().primaryKey(),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: integer({ mode: "timestamp" }).notNull(),
+    usedAt: integer({ mode: "timestamp" }),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("login_links_user").on(t.userId)],
+);
+
 export const savedLessons = sqliteTable(
   "saved_lessons",
   {
@@ -100,4 +113,5 @@ export type NewUser = typeof users.$inferInsert;
 export type Message = typeof messages.$inferSelect;
 export type EmailCode = typeof emailCodes.$inferSelect;
 export type PasswordReset = typeof passwordResets.$inferSelect;
+export type LoginLink = typeof loginLinks.$inferSelect;
 export type SavedKind = (typeof savedLessons.$inferSelect)["kind"];
