@@ -100,3 +100,38 @@ export const studySchema = z.object({
   sod: longText(),
   meditation: longText(),
 });
+
+export const libraryItemSchema = z.object({ title: text(160).min(2, "Informe o título."), description: text(500).default("") });
+
+/** Encontro presencial (administração). Data e hora no fuso de São Paulo. */
+export const eventSchema = z.object({
+  title: text(160).min(2, "Informe o título."),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a data."),
+  time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o horário."),
+  neighborhood: text(120).default(""),
+  address: text(300).default(""),
+  notes: text(1000).default(""),
+  capacity: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+
+export const rsvpSchema = z.object({ eventId: z.string().uuid(), people: z.coerce.number().int().min(1).max(20) });
+
+/** Pedido de conversa com o Rav. O consentimento é obrigatório porque o tema é dado sensível. */
+export const consultationSchema = z.object({
+  mode: z.enum(["presencial", "video"], { message: "Escolha presencial ou por vídeo." }),
+  preferred: text(200).min(2, "Diga os dias e horários que prefere."),
+  topic: text(2000).default(""),
+  consent: z.literal("on", { message: "É preciso autorizar o uso do tema só para este agendamento." }),
+});
+
+export const consultationReplySchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(["confirmed", "declined"]),
+  scheduledFor: text(200).default(""),
+});
+
+/** Aviso da página inicial. O link é opcional e só aceita endereços do próprio site ou https. */
+export const noticeSchema = z.object({
+  text: text(240).min(3, "Escreva o aviso."),
+  link: text(300).default("").refine((v) => v === "" || v.startsWith("/") && !v.startsWith("//") || /^https:\/\//.test(v), "Use um endereço do site (começando com /) ou https://."),
+});

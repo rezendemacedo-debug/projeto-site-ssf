@@ -350,7 +350,7 @@ dl.rows dd { margin: 0; overflow-wrap: anywhere; }
 .kpi-group { text-decoration: none; color: inherit; }
 .kpi-group:hover { border-color: var(--gold); }
 .kpi-group h2 { display: flex; justify-content: space-between; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-.kpi-group dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; }
+.kpi-group dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 10px; margin: 0; }
 .kpi-group dt { font-size: 0.85rem; color: var(--muted); }
 .kpi-group dd { margin: 2px 0 0; font-size: 1.7rem; font-weight: 700; color: var(--parochet); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .kpi-group div:first-child dd { font-size: 2.2rem; }
@@ -389,3 +389,4 @@ dl.rows dd { margin: 0; overflow-wrap: anywhere; }
 .study figure { margin: 0 0 12px; }
 .study figcaption { font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
 .study audio, .panel-feed audio { width: 100%; max-width: 420px; }
+.site-notices { display: grid; gap: 10px; margin-top: 24px; }

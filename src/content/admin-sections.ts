@@ -23,28 +23,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     slug: "cursos", label: "Cursos", summary: "Catálogo, aulas e aulas ao vivo.",
     plan: ["Cadastrar cursos e publicar aulas (vídeo, áudio e PDF) para os membros.", "Agendar aula ao vivo com lembretes; quiz e dúvidas dos alunos.", "Compra continua na Hotmart (fase 3)."],
   },
-  {
-    slug: "biblioteca", label: "Biblioteca", summary: "PDFs de estudo para membros.",
-    plan: ["Enviar materiais em PDF que aparecem só na área de membros (fase 3)."],
-  },
+  { slug: "biblioteca", label: "Biblioteca", ready: true },
   {
     slug: "sidurim", label: "Sidurim online", summary: "Acervo de tefilot com aprovação do Rav.",
     plan: ["Inserir tefilot (texto em hebraico ou páginas escaneadas) como rascunho.", "Nada aparece no sidur público sem a aprovação do Rav.", "Precisa de decisão sobre a fonte do texto e revisão rabínica."],
   },
-  {
-    slug: "consultas", label: "Consultas", summary: "Pedidos de conversa com o Rav.",
-    plan: ["Membros pedem horário; a administração confirma ou recusa.", "O motivo do pedido fica protegido (fase 4)."],
-  },
-  {
-    slug: "encontros", label: "Encontros", summary: "Agenda presencial e RSVP.",
-    plan: ["Encontros com data, bairro e endereço protegido (não aparece no site público).", "Membros confirmam presença; a administração aprova (fase 4)."],
-  },
-  {
-    slug: "config", label: "Config", summary: "Integrações e endereços.",
-    plan: ["E-mail de envio, domínio e WhatsApp.", "Depende do domínio da SSF (decisão da direção)."],
-  },
-  {
-    slug: "site", label: "Site", summary: "Textos e avisos do site público.",
-    plan: ["Editar avisos e destaques da página inicial sem mexer no código."],
-  },
+  { slug: "consultas", label: "Consultas", ready: true },
+  { slug: "encontros", label: "Encontros", ready: true },
+  { slug: "config", label: "Config", ready: true },
+  { slug: "site", label: "Site", ready: true },
 ];

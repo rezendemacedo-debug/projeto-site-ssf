@@ -161,6 +161,72 @@ export const files = sqliteTable(
   (t) => [index("files_owner").on(t.ownerType, t.ownerId)],
 );
 
+/** Biblioteca de estudo: PDFs para membros. O arquivo fica em files (ownerType "library"). */
+export const libraryItems = sqliteTable("library_items", {
+  id: text().primaryKey(),
+  title: text().notNull(),
+  description: text().notNull().default(""),
+  fileId: text().notNull(),
+  createdAt: integer({ mode: "timestamp" }).notNull(),
+});
+
+/** Encontros presenciais. O endereço só aparece para quem teve a presença confirmada. */
+export const events = sqliteTable(
+  "events",
+  {
+    id: text().primaryKey(),
+    title: text().notNull(),
+    startsAt: integer({ mode: "timestamp" }).notNull(),
+    neighborhood: text().notNull().default(""),
+    address: text().notNull().default(""),
+    notes: text().notNull().default(""),
+    capacity: integer().notNull().default(0),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("events_starts").on(t.startsAt)],
+);
+
+export const rsvps = sqliteTable(
+  "rsvps",
+  {
+    eventId: text().notNull().references(() => events.id, { onDelete: "cascade" }),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    people: integer().notNull().default(1),
+    status: text({ enum: ["pending", "approved", "declined"] }).notNull().default("pending"),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.eventId, t.userId] })],
+);
+
+/**
+ * Pedido de conversa com o Rav. O tema pode revelar convicção religiosa (dado sensível, LGPD art. 11):
+ * só é guardado com o consentimento marcado e só a administração vê.
+ */
+export const consultations = sqliteTable(
+  "consultations",
+  {
+    id: text().primaryKey(),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    mode: text({ enum: ["presencial", "video"] }).notNull(),
+    preferred: text().notNull().default(""),
+    topic: text().notNull().default(""),
+    consentAt: integer({ mode: "timestamp" }).notNull(),
+    status: text({ enum: ["pending", "confirmed", "declined"] }).notNull().default("pending"),
+    scheduledFor: text().notNull().default(""),
+    createdAt: integer({ mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("consultations_user").on(t.userId)],
+);
+
+/** Avisos da página inicial, editados pela administração. */
+export const siteNotices = sqliteTable("site_notices", {
+  id: text().primaryKey(),
+  text: text().notNull(),
+  link: text().notNull().default(""),
+  active: integer({ mode: "boolean" }).notNull().default(true),
+  createdAt: integer({ mode: "timestamp" }).notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Message = typeof messages.$inferSelect;
@@ -170,3 +236,8 @@ export type LoginLink = typeof loginLinks.$inferSelect;
 export type SavedKind = (typeof savedLessons.$inferSelect)["kind"];
 export type Study = typeof studies.$inferSelect;
 export type StoredFile = typeof files.$inferSelect;
+export type LibraryItem = typeof libraryItems.$inferSelect;
+export type EventRow = typeof events.$inferSelect;
+export type Rsvp = typeof rsvps.$inferSelect;
+export type Consultation = typeof consultations.$inferSelect;
+export type SiteNotice = typeof siteNotices.$inferSelect;

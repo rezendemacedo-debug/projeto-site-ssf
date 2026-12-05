@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { messageRepository, userRepository } from "@/server/container";
+import { consultationRepository, eventRepository, messageRepository, userRepository } from "@/server/container";
 import { requireAdmin } from "@/server/http/session";
 
 export const metadata: Metadata = { title: "Administração", robots: { index: false } };
@@ -20,19 +20,22 @@ const time = (d: Date) => d.toLocaleString("pt-BR", { timeZone: "America/Sao_Pau
 export default async function AdminOverview() {
   await requireAdmin();
   const { today, month } = windows();
-  const [stats, pending, unread, lgpd, signups, messages] = await Promise.all([
+  const [stats, pending, unread, lgpd, signups, messages, rsvpPending, consultPending] = await Promise.all([
     userRepository.stats(month),
     userRepository.pendingSummary(today),
     messageRepository.countUnread(),
     messageRepository.listLgpd({ openOnly: true }),
     userRepository.search({ limit: 6 }),
     messageRepository.list(),
+    eventRepository.pendingCount(),
+    consultationRepository.pendingCount(),
   ]);
 
   const groups = [
     { title: "Fichas · aprovação", href: "/admin/inscricoes", items: [["Aguardando", stats.pending], ["Novas hoje", pending.today], ["Mais antiga", pending.oldest ? date(pending.oldest) : "—"]] },
     { title: "Membros", href: "/admin/membros", items: [["Ativos", stats.active], ["Novos no mês", stats.recent], ["Suspensos", stats.blocked]] },
     { title: "Mensagens", href: "/admin/mensagens", items: [["Não lidas", unread], ["Pedidos LGPD", lgpd.length], ["Total", messages.length]] },
+    { title: "Agenda", href: "/admin/encontros", items: [["Presenças a confirmar", rsvpPending], ["Consultas pedidas", consultPending]] },
   ] as const;
 
   const actions = [
@@ -41,7 +44,8 @@ export default async function AdminOverview() {
     { href: "/admin/mensagens?nao-lidas=1", title: "Ler mensagens", detail: "contato e pedidos de exclusão" },
     { href: "/admin/estudo/novo", title: "Publicar o estudo do dia", detail: "aparece na área de membros na hora" },
     { href: "/admin/cursos", title: "Publicar nova aula", detail: "em construção", soon: true },
-    { href: "/admin/encontros", title: "Agendar encontro", detail: "em construção", soon: true },
+    { href: "/admin/encontros", title: "Agendar encontro", detail: "presença confirmada pela administração" },
+    { href: "/admin/consultas", title: "Responder consultas", detail: "pedidos de conversa com o Rav" },
   ];
 
   const activity = [

@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { accountService, authService, fileService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, studyService, userRepository } from "../container";
+import { accountService, authService, consultationRepository, eventRepository, noticeRepository, fileService, lessonService, loginLinkService, messageRepository, passwordResetService, rateLimiter, savedLessonRepository, studyLibrary, studyService, userRepository } from "../container";
 import { echo, type FormState, TOO_MANY, validate } from "./form";
-import { adminCreateMemberSchema, studySchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
+import { adminCreateMemberSchema, noticeSchema, consultationReplySchema, consultationSchema, eventSchema, libraryItemSchema, rsvpSchema, studySchema, changePasswordSchema, contactSchema, forgotSchema, loginSchema, profileSchema, resetSchema } from "./schemas";
 import { SACRED_PAUSED, sacredPause } from "./sacred";
 import { clientIp, endSession, requireAdmin, requireUser, setSessionCookie } from "./session";
 
@@ -205,5 +205,124 @@ export async function deleteStudy(form: FormData) {
   await studyService.delete(id);
   revalidatePath("/membros/estudo");
   redirect("/admin/estudo?aviso=removido");
+}
+
+/* ---------- Biblioteca de estudo (administração) ---------- */
+
+export async function addLibraryItem(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(libraryItemSchema, form);
+  if (!data) return { errors, values: echo(form) };
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { errors: { file: "Escolha o arquivo PDF." }, values: echo(form) };
+  const r = await studyLibrary.add(data.title, data.description, file);
+  if (!r.ok) return { errors: { file: r.error }, values: echo(form) };
+  revalidatePath("/admin/biblioteca");
+  revalidatePath("/membros/biblioteca");
+  return { ok: true, message: `“${data.title}” enviado para a biblioteca.` };
+}
+
+export async function removeLibraryItem(form: FormData) {
+  await requireAdmin();
+  await studyLibrary.remove(String(form.get("id")));
+  revalidatePath("/membros/biblioteca");
+  redirect("/admin/biblioteca?aviso=removido");
+}
+
+/* ---------- Encontros e consultas ---------- */
+
+/** São Paulo não tem horário de verão desde 2019: data e hora do formulário em UTC−3. */
+const saoPaulo = (date: string, time: string) => new Date(`${date}T${time}:00-03:00`);
+
+export async function createEvent(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(eventSchema, form);
+  if (!data) return { errors, values: echo(form) };
+  const startsAt = saoPaulo(data.date, data.time);
+  if (Number.isNaN(startsAt.getTime())) return { errors: { date: "Data inválida." }, values: echo(form) };
+  await eventRepository.create({ id: crypto.randomUUID(), title: data.title, startsAt, neighborhood: data.neighborhood, address: data.address, notes: data.notes, capacity: data.capacity, createdAt: new Date() });
+  revalidatePath("/admin/encontros");
+  revalidatePath("/membros/encontros");
+  return { ok: true, message: `Encontro “${data.title}” salvo.` };
+}
+
+export async function deleteEvent(form: FormData) {
+  await requireAdmin();
+  await eventRepository.delete(String(form.get("id")));
+  revalidatePath("/membros/encontros");
+  redirect("/admin/encontros?aviso=removido");
+}
+
+export async function setRsvpStatus(form: FormData) {
+  await requireAdmin();
+  const status = form.get("status") === "approved" ? "approved" : "declined";
+  await eventRepository.setRsvpStatus(String(form.get("eventId")), String(form.get("userId")), status);
+  revalidatePath("/admin", "layout");
+  revalidatePath("/membros/encontros");
+}
+
+export async function confirmPresence(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  if (sacredPause()) return SACRED_PAUSED;
+  const { data } = validate(rsvpSchema, form);
+  if (!data) return { message: "Escolha quantas pessoas vão." };
+  if (!(await rateLimiter.allow(`rsvp:${user.id}`, 20, 86_400))) return TOO_MANY;
+  const event = await eventRepository.find(data.eventId);
+  if (!event || event.startsAt < new Date()) return { message: "Este encontro não está mais aberto." };
+  await eventRepository.rsvp(event.id, user.id, data.people);
+  revalidatePath("/membros/encontros");
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Pedido de presença enviado. A administração confirma e o endereço aparece aqui." };
+}
+
+export async function cancelPresence(form: FormData) {
+  const user = await requireUser();
+  await eventRepository.cancelRsvp(String(form.get("eventId")), user.id);
+  revalidatePath("/membros/encontros");
+  revalidatePath("/admin", "layout");
+}
+
+export async function requestConsultation(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  if (sacredPause()) return SACRED_PAUSED;
+  const { data, errors } = validate(consultationSchema, form);
+  if (!data) return { errors, values: echo(form) };
+  if (!(await rateLimiter.allow(`consulta:${user.id}`, 3, 86_400))) return TOO_MANY;
+  const now = new Date();
+  await consultationRepository.create({ id: crypto.randomUUID(), userId: user.id, mode: data.mode, preferred: data.preferred, topic: data.topic, consentAt: now, status: "pending", scheduledFor: "", createdAt: now });
+  revalidatePath("/membros/consulta");
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Pedido enviado. A resposta aparece aqui quando a administração confirmar." };
+}
+
+export async function replyConsultation(form: FormData) {
+  await requireAdmin();
+  const { data } = validate(consultationReplySchema, form);
+  if (data) await consultationRepository.update(data.id, { status: data.status, scheduledFor: data.scheduledFor });
+  revalidatePath("/admin", "layout");
+  revalidatePath("/membros/consulta");
+}
+
+/* ---------- Avisos do site ---------- */
+
+export async function createNotice(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { data, errors } = validate(noticeSchema, form);
+  if (!data) return { errors, values: echo(form) };
+  await noticeRepository.create({ id: crypto.randomUUID(), text: data.text, link: data.link, active: true, createdAt: new Date() });
+  revalidatePath("/admin/site");
+  return { ok: true, message: `Aviso publicado na página inicial: “${data.text.slice(0, 60)}”.` };
+}
+
+export async function toggleNotice(form: FormData) {
+  await requireAdmin();
+  await noticeRepository.setActive(String(form.get("id")), form.get("active") === "1");
+  revalidatePath("/admin/site");
+}
+
+export async function deleteNotice(form: FormData) {
+  await requireAdmin();
+  await noticeRepository.delete(String(form.get("id")));
+  revalidatePath("/admin/site");
 }
 

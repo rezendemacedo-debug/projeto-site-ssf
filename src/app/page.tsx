@@ -3,6 +3,7 @@ import Link from "next/link";
 import photo from "@/assets/rabino-ventura.jpg";
 import { CourseGrid } from "@/components/courses/course-card";
 import { HomeHero } from "@/components/home/home-hero";
+import { SiteNotices } from "@/components/site/site-notices";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { MemberLink } from "@/components/forms/member-link";
 import { LessonGrid } from "@/components/lessons/lesson-card";
@@ -26,6 +27,7 @@ export default async function Home() {
   return (
     <>
       <HomeHero builtAt={now.getTime()} />
+      <SiteNotices />
 
       <section className="section light">
         <div className="wrap">

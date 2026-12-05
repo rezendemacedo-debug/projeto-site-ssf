@@ -3,8 +3,12 @@ import { senderProblem } from "@/domain/mail-sender";
 import { db } from "./db/driver";
 import { fileStore } from "./storage/driver";
 import { CatalogRepository } from "./repositories/catalog-repository";
+import { ConsultationRepository } from "./repositories/consultation-repository";
 import { EmailCodeRepository } from "./repositories/email-code-repository";
+import { EventRepository } from "./repositories/event-repository";
 import { FileRepository } from "./repositories/file-repository";
+import { LibraryItemRepository } from "./repositories/library-item-repository";
+import { NoticeRepository } from "./repositories/notice-repository";
 import { LoginLinkRepository } from "./repositories/login-link-repository";
 import { MessageRepository } from "./repositories/message-repository";
 import { PasswordResetRepository } from "./repositories/password-reset-repository";
@@ -25,6 +29,7 @@ import { MemberSignupService } from "./services/member-signup-service";
 import { PasswordHasher } from "./services/password-hasher";
 import { PasswordResetService } from "./services/password-reset-service";
 import { RateLimiter } from "./services/rate-limiter";
+import { StudyLibraryService } from "./services/study-library-service";
 import { StudyService } from "./services/study-service";
 
 function createMailer(): Mailer {
@@ -57,5 +62,15 @@ export const accountService = new AccountService(userRepository, sessionReposito
 export const fileService = new FileService(new FileRepository(db), fileStore);
 export const studyRepository = new StudyRepository(db);
 export const studyService = new StudyService(studyRepository, fileService);
+export const studyLibrary = new StudyLibraryService(new LibraryItemRepository(db), fileService);
+export const eventRepository = new EventRepository(db);
+export const consultationRepository = new ConsultationRepository(db);
+export const noticeRepository = new NoticeRepository(db);
+/** Situação do envio de e-mail, para a página Config da administração (sem expor chaves). */
+export const mailerStatus = {
+  ready: mailer instanceof ResendMailer,
+  sender: process.env.MAIL_FROM ?? "",
+  problem: process.env.MAIL_FROM ? senderProblem(process.env.MAIL_FROM) : null,
+};
 export const libraryService = new LibraryService(new SefariaClient(), new TranslationRepository());
 export { calendarService } from "./services/hebrew-calendar-service";

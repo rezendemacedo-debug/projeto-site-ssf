@@ -17,10 +17,9 @@ export const MEMBER_SECTIONS: MemberSection[] = [
     plan: ["Só textos aprovados pelo Rav, com revisão rabínica marcada.", "Depende da decisão sobre a fonte do texto do sidur."],
   },
   { slug: "transmissoes", label: "Transmissões", ready: true },
-  {
-    slug: "biblioteca", label: "Biblioteca", summary: "PDFs para acompanhar as aulas.",
-    plan: ["Materiais enviados pelo Rav, só para membros."],
-  },
+  { slug: "encontros", label: "Encontros", ready: true },
+  { slug: "consulta", label: "Falar com o Rav", ready: true },
+  { slug: "biblioteca", label: "Biblioteca", ready: true },
   { slug: "conta", label: "Minha conta", ready: true },
   { slug: "perfil", label: "Meu perfil", ready: true },
   { slug: "aulas", label: "Aulas salvas", ready: true },

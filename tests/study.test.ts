@@ -94,3 +94,22 @@ describe("estudo do dia", () => {
     expect([mid.prev, mid.next]).toEqual(["2026-12-01", "2026-12-05"]);
   });
 });
+
+describe("biblioteca de estudo", () => {
+  it("aceita PDF e recusa áudio ou arquivo disfarçado", async () => {
+    const { LibraryItemRepository } = await import("@/server/repositories/library-item-repository");
+    const { StudyLibraryService } = await import("@/server/services/study-library-service");
+    const db = createDatabase("file::memory:");
+    await migrate(db, { migrationsFolder: "./drizzle" });
+    const store = memoryStore();
+    const lib = new StudyLibraryService(new LibraryItemRepository(db), new FileService(new FileRepository(db), store));
+    expect((await lib.add("Apostila", "", new File([PDF], "apostila.pdf"))).ok).toBe(true);
+    expect((await lib.add("Áudio", "", new File([MP3], "aula.pdf"))).ok).toBe(false);
+    expect((await lib.add("Falso", "", new File([HTML], "x.pdf"))).ok).toBe(false);
+    const [item] = await lib.list();
+    expect(item?.title).toBe("Apostila");
+    await lib.remove(item!.id);
+    expect(await lib.list()).toHaveLength(0);
+    expect(store.size()).toBe(0);
+  });
+});
